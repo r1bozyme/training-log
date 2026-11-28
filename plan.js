@@ -78,6 +78,7 @@
 // alternativ:[…] = gleichwertige Wahl in derselben Einheit (entweder/oder):
 // Heimkehr-Prognose zählt die eine mit der anderen als erledigt, der Plan
 // zeigt "Alternative". Anders als ersetzt bleibt die Übung eine eigene Karte.
+// 28.11.: Shrugs optional am Pull-Tag (kein Zielgewicht, Startwert offen).
 // ersetzt:[…] = abgelöste Übungen. Der Stats-Tab zeigt sie nicht mehr als
 // Karte, nur als Hinweis; ihre alten Einheiten bleiben im Kraftindex.
 // optional:true = Übung darf ausfallen (Reverse Crunches am Leg Day). Plan
@@ -177,6 +178,12 @@ const PLAN = {
       progression:{ schritt:1.25 },
       schritte:["Kabelzug mit Seilaufsatz auf Augenhöhe","Seil zur Stirn – Ellenbogen nach außen/oben"],
       tipp:"Schützt das Schultergelenk langfristig. Am 25.09. selbst auf 25 kg gegangen (3×12) – Plan auf den gefahrenen Stand gezogen. Ziel ist jetzt 3×15 bei 25 kg." },
+    { name:"Shrugs", muskel:"Oberer Trapezius", typ:"isolation", optional:true,
+      saetze:3, repzone:"10–15", aktuell:"Neu ab 28.11. – optional, Startgewicht beim ersten Mal finden",
+      ziel:"Saubere 3×15 → nächste Stufe",
+      progression:{ schritt:2.5 },
+      schritte:["Aufrecht stehen, Arme hängen lang – Ellenbogen nicht beugen","Schultern gerade nach oben Richtung Ohren ziehen, nicht kreisen","Oben 1–2 Sek halten, Trapez aktiv anspannen","3 Sek kontrolliert absenken bis in die Dehnung","Bei Kurz- oder Langhanteln das Gesamtgewicht eintragen (z. B. 2×20 = 40)"],
+      tipp:"OPTIONAL am Pull-Tag (seit 28.11.) – zählt weder als fehlend noch als Stillstand. Hohe Griffbelastung: Zughilfen (Straps) nutzen, damit Daumen und Handgelenk (De Quervain) nicht die Last halten. Gerät oder Studio in die Notiz, wenn du wechselst." },
     { name:"Wadenheben (HSR-Block)", muskel:"Gastrocnemius · Soleus · Achillessehne", typ:"compound",
       saetze:3, repzone:"6–8", aktuell:"3×8 @ 105 kg (22.10.) – ab 08.11. 120 kg", zielgewicht:120, ziel:"Frequenzblock – Last wie am Legs-Tag",
       progression:{ gesperrt:true, grund:"Steuerung läuft über die Morgensteifigkeit im Werte-Tab, nicht über Wiederholungen.", studioSchritt:{ "All Inclusive Fitness Sendling":8 }, abStudio:{ "All Inclusive Fitness Sendling":"2026-11-19" } },
