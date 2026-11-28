@@ -20,6 +20,8 @@
        studiofreie Übungen (PLAN …studiofrei) aus jedem Studio.
        Fremde Studios zählen sonst nicht. Deload-Fenster (PLAN.deload)
        und Wiedereinstiege (progression.ab) unterbrechen die Kette.
+     · Studiofreie Einträge aus dem anderen Studio (28.11.) setzen nur
+       den Vergleichswert, kein eigener Punkt im Index (siehe kette).
      · Basislinie je Studio (progression.abStudio, 20.11.): Einträge
        davor fallen in diesem Studio ganz heraus (HSR Sendling ab 20.11.).
      · Abgelöste Übungen (PLAN …ersetzt) erscheinen nicht als Karte, nur
@@ -150,13 +152,23 @@ function eintraege(g) {
   }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
 }
 
-/* Kettenindex: [{d, v}] */
-function kette(list) {
+/* Kettenindex: [{d, v}]. g = Studio-Gruppe (28.11.): Einträge aus einem
+   anderen Studio (nur studiofreie Übungen kommen hier an) setzen lediglich
+   den Vergleichswert ihrer Übung und erzeugen keinen eigenen Punkt.
+   Vorher bewegte ein einzelnes Schulterdrücken KH im anderen Studio den
+   ganzen Index (Sendling 22.11. +9 %, Berg am Laim 26.11. +6 %). So zählt
+   jeder Fortschritt in dem Studio, in dem er erzielt wurde. */
+function kette(list, g) {
   var prev = {}, tage = {}, out = [], I = 100;
   list.forEach(function (e) { if (!optional(e.uebung)) (tage[e.date] = tage[e.date] || []).push(e); });
+  function bester(es) {
+    var b = {};
+    es.forEach(function (e) { if (!b[e.uebung] || e._r > b[e.uebung]._r) b[e.uebung] = e; });
+    return b;
+  }
   Object.keys(tage).sort().forEach(function (d) {
-    var best = {};
-    tage[d].forEach(function (e) { if (!best[e.uebung] || e._r > best[e.uebung]._r) best[e.uebung] = e; });
+    var eigen = tage[d].filter(function (e) { return g === undefined || gruppeVon(e) === g; });
+    var best = bester(eigen), fremd = bester(tage[d].filter(function (e) { return eigen.indexOf(e) === -1; }));
     var sum = 0, n = 0;
     Object.keys(best).forEach(function (u) {
       var p = prev[u], ab = abVon(u);
@@ -166,6 +178,8 @@ function kette(list) {
       }
       prev[u] = { r: best[u]._r, d: d };
     });
+    Object.keys(fremd).forEach(function (u) { if (!best[u]) prev[u] = { r: fremd[u]._r, d: d }; });
+    if (!eigen.length) return;
     if (n) I *= Math.exp(sum / n);
     out.push({ d: d, v: I });
   });
@@ -174,7 +188,7 @@ function kette(list) {
 function index(g, einheit) {
   var l = eintraege(g);
   if (einheit) l = l.filter(function (e) { return e.einheit === einheit; });
-  return kette(l);
+  return kette(l, g);
 }
 /* Übungen einer Einheit im Studio, Plan-Reihenfolge zuerst */
 function uebungen(list, einheit) {
