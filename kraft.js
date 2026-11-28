@@ -32,6 +32,10 @@
    Bernstein, Sendling Blau, fremde grau. Push/Pull/Legs-Farben nur
    für die Überschriften.
 
+   VERÄNDERUNG (28.11.): „in 4 Wo.“ in Prozent statt Indexpunkten – der
+     Stand ist je Studio verschieden (100 = erste Einheit dort), Punkte
+     wären zwischen den Studios nicht vergleichbar, Prozent schon.
+
    ANSICHT (Wahl 20.11.: Raster): Studio-Chips, Kraftindex-Karte des
    gewählten Studios mit geglätteter Fläche, je Einheit ein 2-spaltiges
    Raster kleiner Übungskarten. Die Variante "Kurven" (beide Studios
@@ -298,7 +302,7 @@ function aenderung(ser, tage) {
   if (ser.length < 2) return null;
   var l = ser[ser.length - 1], grenze = iso(ms(l.d) - tage * 864e5), b = ser[0];
   for (var i = ser.length - 1; i >= 0; i--) if (ser[i].d <= grenze) { b = ser[i]; break; }
-  return l.v - b.v;
+  return (l.v / b.v - 1) * 100;   // Prozent (28.11.): Punkte hängen vom Indexstand ab
 }
 function einheitenZeile(g) {
   return '<div class="kx-units">' + EINHEITEN.map(function (u) {
@@ -313,7 +317,7 @@ function einheitenKopf(u, rechts) {
   return '<div class="peh"><div class="pel ' + u + '">' + u.toUpperCase() + '</div><div class="pline"></div>' + (rechts || "") + "</div>";
 }
 function fussnote() {
-  return '<div class="kx-fn">Kraftindex: 100 = erste Einheit im Studio. Leistung je Übung = kg × (1 + Wdh/30) aus dem besten Satz. ' +
+  return '<div class="kx-fn">Kraftindex: 100 = erste Einheit im Studio, der Stand ist daher nur innerhalb eines Studios vergleichbar, die Veränderung in % auch zwischen den Studios. Leistung je Übung = kg × (1 + Wdh/30) aus dem besten Satz. ' +
     "Studiofreie Übungen (Kurzhanteln …) zählen in jedem Studio mit. Gedrückt halten zeigt die Werte.</div>";
 }
 
@@ -325,7 +329,7 @@ function raster(g) {
   var d28 = aenderung(ser, 28);
   h += '<div class="kx-card kx-hero" style="--kc:' + c + '">' +
     '<div class="kx-top"><div><div class="kx-lbl">Kraftindex</div><div class="kx-big">' + fmtI(ser[ser.length - 1].v) +
-    (d28 !== null ? '<span class="kx-d ' + (d28 >= 0 ? "up" : "down") + '">' + delta(d28) + " in 4 Wo.</span>" : "") + "</div></div>" +
+    (d28 !== null ? '<span class="kx-d ' + (d28 >= 0 ? "up" : "down") + '">' + delta(d28, true) + " % in 4 Wo.</span>" : "") + "</div></div>" +
     (S() ? S().tag(voll(g)) : "") + "</div>" +
     diagramm([{ pts: info(ser), farbe: c, flaeche: true, dick: 2.5 }], 320, 96, true) +
     einheitenZeile(g) + "</div>";
