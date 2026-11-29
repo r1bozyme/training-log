@@ -410,6 +410,20 @@ Abweichungsstreifen) springt per Antippen auf den Namen zur Zeile
 mit 44-px-Ziel statt großem Knopf. Commits auf Branch `tracker-zeilen`,
 `oura.js`, `abw.js`, `frueh.js`.
 
+### Formular umbauen, Datenmodell behalten (29.11.)
+
+Eine neue Eingabe-Oberfläche (hier Satzzeilen mit Vorwert, Haken und
+Pause) kann als eigenes Modul über das alte Formular gelegt werden: die
+alten Felder bleiben versteckt im DOM und sind weiter die einzige
+Quelle für Speichern, Bearbeiten und Vorbelegen. Die neue Oberfläche
+schreibt in sie hinein (bei Feldern, auf die andere Module hören, mit
+`input`-Ereignis) und gleicht Werte, die andere Module setzen, alle
+0,7 s zurück, solange man nicht tippt. Seltene Abweichungen, die das
+Modell nicht kennt (anderes Gewicht in einem Satz), landen als Vermerk
+in der Notiz statt in neuen Feldern. Speichern klebt unten über der
+Navigation und zeigt den Fortschritt per `data-n` + `::after`.
+`saetze.js`.
+
 ### Kontext-Chip im Kopf
 - Oben rechts zeigt ein Chip je Ansicht passende Infos (fällige Erhöhungen,
   Countdown, kcal). Jeder Chip reagiert auf Tap, damit die Bedienung

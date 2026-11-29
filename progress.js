@@ -834,6 +834,29 @@ const CSS = `
 `;
 
 let timerEndAt = 0;
+let letzterGezeigt = null;   // zuletzt in „Letztes Training“ gezeigter Eintrag
+
+// Für saetze.js (29.11.): Status, Schwelle und letzter Eintrag der
+// gewählten Übung, ohne die Regeln dort nachzubauen.
+window.pgInfo = function (name) {
+  const ex = findEx(name);
+  if (!ex) return { ex: null, st: null, schwelle: null, last: letzterGezeigt };
+  let st = null;
+  try { st = status(ex); } catch (e) { st = null; }
+  const f = document.getElementById("f-gew"), tag = document.getElementById("pg-pre");
+  return { ex: ex, st: st, schwelle: schwelleVon(ex), last: letzterGezeigt,
+           up: !!(f && f.dataset.pre === "1" && tag && tag.style.display !== "none") };
+};
+// Laufende Pause verlängern (Knopf +30 in saetze.js)
+window.pgTimerPlus = function (secs) {
+  if (timerState !== "running") return;
+  timerEndAt += secs * 1000;
+  timerTotal += secs;
+  timerLeft = Math.max(0, Math.round((timerEndAt - Date.now()) / 1000));
+  scheduleBeep((timerEndAt - Date.now()) / 1000);
+  const disp = document.getElementById("timer-disp");
+  if (disp) disp.textContent = fmtTime(timerLeft);
+};
 
 function init() {
   const hint = document.getElementById("hint");
@@ -913,6 +936,7 @@ function init() {
       const stdPool = all.filter(function (e) { return gruppeVon(e, ex) === std; });
       const pool = hier.length ? hier : (stdPool.length ? stdPool : all);
       const last = pool.length ? pool[pool.length - 1] : null;
+      letzterGezeigt = last;
       vorbelegen(uebung, last);
       if (!last) { el.classList.remove("show"); return; }
       el.classList.add("show");
