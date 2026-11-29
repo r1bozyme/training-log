@@ -25,6 +25,9 @@
    Strich). Abtastbar per Gedrückthalten (scrub.js, gekoppelt mit den
    Oura-Karten darunter); zeichnet Ereignisse selbst (data-noev).
 
+   29.11.: Die Namen links sind antippbar und öffnen den Wert in der Liste
+   „Letzte Nacht“ darunter (oura.js); zAt liefert dieser Liste den Status.
+
    Aufgerufen von oura.js (render). Aufklappzustand unter "tlui-werte"
    (Zweig ou.abw), nicht im Backup. Keine eigenen Keys.
    ═══════════════════════════════════════════════════ */
@@ -42,6 +45,9 @@ var ROWS = [
   { k: "hg",       l: "Daumen",       dir: -1, min: 1 }
 ];
 var BASE_DAYS = 60;
+/* 29.11.: Antippen eines Namens öffnet die Zeile in der Liste darunter
+   (oura.js, window.ouJump). Temperatur gehört zum Frühindikator. */
+var JUMP = { ready: "ready", sscore: "sscore", sleepMin: "sleepMin", hrv: "hrv", rhr: "rhr", temp: "fr" };
 
 function pad(n) { return (n < 10 ? "0" : "") + n; }
 function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
@@ -121,7 +127,9 @@ function streifen(by, nm, start, end) {
 
   ROWS.forEach(function (r, ri) {
     var y = TOP + ri * (RH + GAP);
-    svg += '<text x="' + (X0 - 6) + '" y="' + (y + 9) + '" text-anchor="end"' + font + '>' + r.l + '</text>';
+    var j = JUMP[r.k];
+    svg += '<text x="' + (X0 - 6) + '" y="' + (y + 9) + '" text-anchor="end"' + font
+         + (j ? ' style="cursor:pointer" onclick="ouJump(\'' + j + '\')"' : '') + '>' + r.l + '</text>';
   });
   for (i = 0, d = start; i < n; i++, d = addDays(d, 1)) {
     var x = X0 + i * cw, cx = x + cw / 2, row = by[d] || {}, bad = [], good = 0;
@@ -182,7 +190,7 @@ function card(ouraDays, ouraStart) {
     + streifen(by, nm, start, end)
     + '<div class="wt-leg"><span><i style="background:var(--bad)"></i>schlechter</span><span><i style="background:var(--go-dot)"></i>besser</span>'
     + '<span><i style="background:var(--ch-grid)"></i>normal</span><span><i style="background:var(--blue)"></i>Reise</span></div>'
-    + '<div class="ou-cmp">Normal = Median der letzten ' + BASE_DAYS + ' Tage ohne markierte Nächte, je Wert. Gedrückt halten zeigt den Tag in allen Graphen.</div>'
+    + '<div class="ou-cmp">Normal = Median der letzten ' + BASE_DAYS + ' Tage ohne markierte Nächte, je Wert. Namen antippen öffnet den Wert darunter, gedrückt halten zeigt den Tag in allen Graphen.</div>'
     + '</div>';
 }
 
@@ -191,5 +199,15 @@ window.abwFold = function () {
   try { localStorage.setItem("tlui-werte", JSON.stringify(s)); } catch (e) {}
   if (window.tlOura) window.tlOura.render();
 };
-window.tlAbw = { card: card };
+/* 29.11.: Abweichung je Wert an einem Tag – für den Status der Zeilen in
+   oura.js („schlechter / normal / besser“), gleiche Regel wie der Streifen */
+function zAt(ouraDays, ouraStart, d) {
+  var by = sammeln(ouraDays);
+  var keys = Object.keys(by).filter(function (x) { return x >= ouraStart; }).sort();
+  if (keys.length < 3) return {};
+  var nm = normal(by, keys[keys.length - 1], ausnahmen()), out = {};
+  ROWS.forEach(function (r) { out[r.k] = zOf(r, nm[r.k], (by[d] || {})[r.k]); });
+  return out;
+}
+window.tlAbw = { card: card, zAt: zAt };
 })();
