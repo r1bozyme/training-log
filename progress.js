@@ -37,6 +37,12 @@
 //   (Anzeige wieder volle Pausenzeit, Knopf ▶ START) – kein ↺ NEU mehr
 //   nötig. Ton, Vibration und Hinweis bleiben.
 //
+// NEU 29.11.: ZIEL-KASTEN JE STUDIO. In einem weiteren Stammstudio zeigt
+//   der Kasten Schwelle und Gerätestufe dieses Studios statt der
+//   Planwerte des Heimstudios (hintStudio). Dazu ein Neuzeichnen am Ende
+//   von init(): vorher blieben Gewicht, „Letztes Training“ und Ziel nach
+//   dem App-Start auf dem Stand vor diesem Modul (leeres Gewichtsfeld).
+//
 // NEU 19.11.: SCHRITTWEITE JE STUDIO. Sendling hat nur 5-kg-Stufen
 //   (Beinpresse 8 kg). schrittVon(ex, key) nimmt dort die Gerätestufe
 //   statt der Heim-Schrittweite (plan.js: PLAN.studioSchritt,
@@ -456,6 +462,22 @@ function bandHTML(ex) {
   </div>`;
 }
 
+// Ziel-Kasten je Studio (29.11.): ex.ziel und ex.tipp sind Planwerte des
+// Heimstudios. In einem weiteren Stammstudio stand dort z. B. „→ 62,5 kg“,
+// obwohl die Progression dort bei 95 kg lag. Jetzt: Ziel aus Schwelle und
+// Gerätestufe des gewählten Studios, Plantext als „Planwerte Heim“ markiert.
+function hintStudio() {
+  const sel = document.getElementById("f-uebung");
+  const ex = sel ? findEx(sel.value) : null;
+  const z = document.getElementById("h-ziel"), t = document.getElementById("h-tipp");
+  if (!ex || !z) return;
+  const key = kontext(ex);
+  if (key === "" || key === FREI || key === null) return;   // Heim, studiofrei, fremd: Planwerte gelten bzw. nichts zählt
+  const sw = schwelleVon(ex);
+  z.textContent = "Ziel: " + (sw ? "Summe ≥" + sw + " Wdh → + " + kg(schrittVon(ex, key)) : "Gerätestufe " + kg(schrittVon(ex, key)));
+  if (t && ex.tipp) t.textContent = "Planwerte " + (gruppenName("") || "Heim") + ": " + ex.ziel + " · " + ex.tipp;
+}
+
 function renderBand() {
   const el  = document.getElementById("pg-band");
   const sel = document.getElementById("f-uebung");
@@ -858,7 +880,7 @@ function init() {
   // refreshHint erweitern – Band folgt der Übungsauswahl
   const origHint = window.refreshHint;
   if (typeof origHint === "function") {
-    window.refreshHint = function () { origHint.apply(this, arguments); renderBand(); };
+    window.refreshHint = function () { origHint.apply(this, arguments); hintStudio(); renderBand(); };
   }
 
   // saveEntry erweitern – nach dem Speichern muss der Zähler nachziehen
@@ -1011,7 +1033,12 @@ function init() {
     if (left > 0.3) { scheduleBeep(left); lockOn(); }
   });
 
-  renderBand();
+  // 29.11.: Beim Start lief refreshHint schon, bevor dieses Modul seine
+  // Hüllen gelegt hatte – „Letztes Training“ kam dann aus der Speicher-
+  // reihenfolge, das Gewicht blieb leer und der Ziel-Kasten zeigte die
+  // Heim-Planwerte, bis man die Übung wechselte. Jetzt einmal neu zeichnen.
+  if (typeof window.refreshHint === "function" && document.getElementById("f-uebung")) window.refreshHint();
+  else renderBand();
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
