@@ -123,7 +123,7 @@ function build() {
       (cur ? kgStr(cur.trend) + " · " + (ph && rate === null ? "Übergang" : rateStr + "/Wo") : "–") + '</div>' +
       /* ＋ wiegt auch an Tagen außer Di/Fr mit einem Tipp */
       (onDate ? "" : '<button type="button" class="wt-mplus" aria-label="Gewicht eintragen" onclick="event.stopPropagation();tlWerte.showEdit(\'weight\')">＋</button>') +
-      '<span>▸</span></div>';
+      '<span><i class=chev-r></i></span></div>';
     return;
   }
 
@@ -156,7 +156,7 @@ function build() {
      schnelles Eintragen. „Verlauf zeigen“ holt den Rest trotzdem dazu. */
   var kompakt = S.focus && S.weighOpen && S.sehnenOpen && !W.isShown("weightfull");
   if (kompakt) {
-    slot.innerHTML = h + '<button type="button" class="wt-more" onclick="tlWerte.show(\'weightfull\')">Verlauf &amp; Messungen<span>▸</span></button></div>';
+    slot.innerHTML = h + '<button type="button" class="wt-more" onclick="tlWerte.show(\'weightfull\')">Verlauf &amp; Messungen<span><i class=chev-r></i></span></button></div>';
     return;
   }
   if (!all.length) {
@@ -176,7 +176,7 @@ function build() {
   }
 
   var open = W.isMore("weight");
-  h += '<button type="button" class="wt-more' + (open ? " open" : "") + '" onclick="tlWerte.more(\'weight\')">Messungen, Korridor &amp; Startpunkt<span>' + (open ? "▾" : "▸") + '</span></button>';
+  h += '<button type="button" class="wt-more' + (open ? " open" : "") + '" onclick="tlWerte.more(\'weight\')">Messungen, Korridor &amp; Startpunkt<span>' + (open ? "<i class=chev-d></i>" : "<i class=chev-r></i>") + '</span></button>';
   if (open) {
     if (cur) {
       var vCls, verdict;
@@ -201,7 +201,7 @@ function build() {
     if (allPts.length) {
       /* 26.11.: Rohwerte stehen im Graphen – Liste eingeklappt (tlWerte.more, Schlüssel wlist) */
       var lOpen = W.isMore("wlist");
-      h += '<button type="button" class="wt-more' + (lOpen ? " open" : "") + '" onclick="tlWerte.more(\'wlist\')">Letzte Messungen (' + Math.min(14, allPts.length) + ')<span>' + (lOpen ? "▾" : "▸") + '</span></button>';
+      h += '<button type="button" class="wt-more' + (lOpen ? " open" : "") + '" onclick="tlWerte.more(\'wlist\')">Letzte Messungen (' + Math.min(14, allPts.length) + ')<span>' + (lOpen ? "<i class=chev-d></i>" : "<i class=chev-r></i>") + '</span></button>';
       if (lOpen) h += '<div class="wlist">' + allPts.slice(-14).reverse().map(function (p) {
         var pend = typeof wPendingDel !== "undefined" && wPendingDel === p.id;
         return '<div class="wrow"><div class="wrow-d">' + fmtDate(p.date) + '</div><div class="wrow-kg">' + kgStr(p.kg) + ' kg</div>' +

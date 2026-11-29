@@ -132,7 +132,7 @@ function build() {
   card.className = "sz-card"; card.id = "sz-card";
   card.innerHTML = '<div class="sz-top"><div><div class="sz-l">HEUTE</div><div class="sz-kg" id="sz-kg"></div></div>'
     + '<div class="sz-rz" id="sz-rz"></div></div><div class="sz-st" id="sz-st"></div>'
-    + '<button type="button" class="sz-more" id="sz-more" aria-expanded="false">Plan &amp; Verlauf <span id="sz-mchev">▸</span></button>'
+    + '<button type="button" class="sz-more" id="sz-more" aria-expanded="false">Plan &amp; Verlauf <span id="sz-mchev"><i class=chev-r></i></span></button>'
     + '<div class="sz-mehr sz-hide" id="sz-mehr"></div>';
   hint.parentNode.insertBefore(card, hint);
   var mehr = $("sz-mehr");
@@ -179,7 +179,7 @@ function build() {
 function planZeigen() {
   var offen = !!(ui().sz && ui().sz.plan);
   $("sz-mehr").classList.toggle("sz-hide", !offen);
-  $("sz-mchev").textContent = offen ? "▾" : "▸";
+  $("sz-mchev").innerHTML = offen ? "<i class=chev-d></i>" : "<i class=chev-r></i>";
   $("sz-more").setAttribute("aria-expanded", offen ? "true" : "false");
 }
 function notizZeigen(an) {

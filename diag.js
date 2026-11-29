@@ -105,13 +105,13 @@ function render() {
   /* 13.11.: im neuen Werte-Tab eine Zeile, aufgeklappt bei Fehlern oder auf Tipp */
   var W = window.tlWerte, karte = W && document.getElementById("d-kcalsec");
   if (karte && !errs.length && !W.isMore("diag")) {
-    box.innerHTML = '<div class="wt-mini" onclick="tlWerte.more(\'diag\')"><div class="wt-lbl">Diagnose</div><div class="wt-mv">Fehler: keine</div><span>▸</span></div>';
+    box.innerHTML = '<div class="wt-mini" onclick="tlWerte.more(\'diag\')"><div class="wt-lbl">Diagnose</div><div class="wt-mv">Fehler: keine</div><span><i class=chev-r></i></span></div>';
     return;
   }
   var sp = persisted === true ? '<span class="dg-ok">dauerhaft ✓</span>'
          : persisted === false ? '<span class="dg-warn">nicht garantiert</span>' : "–";
   var h = (karte ? '<div class="dg-card wt-dg"><div class="wt-hd" onclick="' + (errs.length ? "" : "tlWerte.more('diag')") + '" style="padding:10px 0 4px;cursor:pointer"><div class="wt-lbl">Diagnose</div>' +
-        (errs.length ? "" : '<span style="color:var(--muted)">▾</span>') + '</div>'
+        (errs.length ? "" : '<span style="color:var(--muted)"><i class=chev-d></i></span>') + '</div>'
       : '<div class="dhead"><div class="dhl">DIAGNOSE</div><div class="dhline"></div></div><div class="dg-card">') +
     '<div class="dg-row"><span>Speicher</span>' + sp + "</div>" +
     '<div class="dg-row"><span>Belegt</span><span>Gain Train ' + kb(ls.tl) + " · Cockpit " + kb(ls.fc) +

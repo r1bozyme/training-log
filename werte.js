@@ -49,7 +49,7 @@ function hide(k) { sess.show[k] = false; sess.edit[k] = false; rebuild(); }
 function resetShown() { sess.show = {}; }   // Morgen-Fokus vorbei: nächstes Mal wieder als Zeile
 /* Aus einer Zeile aufgeklappte Karte: Titel antippen klappt sie wieder zu */
 function foldable(html, k) {
-  return html.replace(/<div class="wt-lbl">([^<]*)<\/div>/, '<button type="button" class="wt-lbl wt-fold" onclick="tlWerte.hide(\'' + k + '\')">$1 <span>▴</span></button>');
+  return html.replace(/<div class="wt-lbl">([^<]*)<\/div>/, '<button type="button" class="wt-lbl wt-fold" onclick="tlWerte.hide(\'' + k + '\')">$1 <span><i class=chev-u></i></span></button>');
 }
 function showEdit(k) { sess.show[k] = true; sess.edit[k] = true; rebuild(); }   // Zeile aufklappen und gleich Eingabe öffnen
 

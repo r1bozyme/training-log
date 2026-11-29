@@ -181,10 +181,10 @@ function card(ouraDays, ouraStart) {
 
   if (!isOpen()) {
     return '<div class="wt-mini" onclick="abwFold()"><div class="wt-lbl">Alles auf einen Blick</div>'
-         + '<div class="wt-mv' + (nBad >= 3 ? " warn" : "") + '">' + dm(end) + ' · ' + nBad + ' von ' + nAll + ' schlechter</div><span>▸</span></div>';
+         + '<div class="wt-mv' + (nBad >= 3 ? " warn" : "") + '">' + dm(end) + ' · ' + nBad + ' von ' + nAll + ' schlechter</div><span><i class=chev-r></i></span></div>';
   }
   return '<div class="wt-card">'
-    + '<div class="wt-hd"><button type="button" class="wt-lbl wt-fold" onclick="abwFold()">Alles auf einen Blick <span>▾</span></button><div class="wt-k">'
+    + '<div class="wt-hd"><button type="button" class="wt-lbl wt-fold" onclick="abwFold()">Alles auf einen Blick <span><i class=chev-d></i></span></button><div class="wt-k">'
     + '<span class="wt-kv">' + nBad + '<span class="wt-ks" style="margin-left:4px">/ ' + nAll + '</span></span>'
     + '<div class="wt-sub">schlechter als normal · ' + dm(end) + '</div></div></div>'
     + streifen(by, nm, start, end)

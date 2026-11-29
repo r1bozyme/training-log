@@ -322,7 +322,7 @@ function statusHtml(z) {
   var w = z <= -1 ? ["schlechter", "var(--bad)"] : z >= 1 ? ["besser", "var(--go-dot)"] : ["normal", "var(--dim)"];
   return '<i style="background:' + w[1] + '"></i>' + w[0] + ' · ';
 }
-function chevron(open) { return '<span class="ou-rc" aria-hidden="true">' + (open ? "▾" : "▸") + '</span>'; }
+function chevron(open) { return '<span class="ou-rc" aria-hidden="true">' + (open ? "<i class=chev-d></i>" : "<i class=chev-r></i>") + '</span>'; }
 
 /* ref: Tag, dessen Wert groß steht (letzte Nacht bzw. gestern bei Schritten) */
 function rowHtml(m, src, train, ref, zs) {
@@ -456,7 +456,7 @@ function render() {
     /* 26.11.: Tabelle = Rohwerte der Karten → standardmäßig eingeklappt */
     if (tab) {
       var tOpen = !!(ui().ou || {}).tab;
-      h += '<div class="dsec"><button type="button" class="wt-more' + (tOpen ? " open" : "") + '" style="margin-top:0;padding-top:0;border-top:none" onclick="ouTab()">Letzte 7 Tage – Tabelle<span>' + (tOpen ? "▾" : "▸") + '</span></button>'
+      h += '<div class="dsec"><button type="button" class="wt-more' + (tOpen ? " open" : "") + '" style="margin-top:0;padding-top:0;border-top:none" onclick="ouTab()">Letzte 7 Tage – Tabelle<span>' + (tOpen ? "<i class=chev-d></i>" : "<i class=chev-r></i>") + '</span></button>'
          + (tOpen ? '<div style="margin-top:10px">' + tab + '</div>' : '') + '</div>';
     }
   }

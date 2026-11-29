@@ -147,10 +147,10 @@ function render() {
   /* 29.11.: Karte im Werte-Tab (Gruppe Energiebilanz), eingeklappt eine Zeile */
   var kv = r28.ok ? "≈ " + fmt(r28.erhaltung) + " ± " + fmt(r28.band) + " kcal" : "noch zu wenig Daten";
   if (!offen()) {
-    box.innerHTML = '<div class="wt-mini" onclick="ebFold()"><div class="wt-lbl">Geschätzte Erhaltung</div><div class="wt-mv">' + kv + '</div><span>▸</span></div>';
+    box.innerHTML = '<div class="wt-mini" onclick="ebFold()"><div class="wt-lbl">Geschätzte Erhaltung</div><div class="wt-mv">' + kv + '</div><span><i class=chev-r></i></span></div>';
     return;
   }
-  box.innerHTML = '<div class="wt-card"><div class="wt-hd"><button type="button" class="wt-lbl wt-fold" onclick="ebFold()">Geschätzte Erhaltung <span>▾</span></button></div>' + h + '</div>';
+  box.innerHTML = '<div class="wt-card"><div class="wt-hd"><button type="button" class="wt-lbl wt-fold" onclick="ebFold()">Geschätzte Erhaltung <span><i class=chev-d></i></span></button></div>' + h + '</div>';
 }
 
 function ui() { try { return JSON.parse(localStorage.getItem("tlui-werte")) || {}; } catch (e) { return {}; } }

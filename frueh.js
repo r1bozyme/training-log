@@ -287,10 +287,10 @@ function card(ou) {
   if (!sm) return "";
   if (!isOpen()) {
     return '<div class="wt-mini" onclick="frCard()"><div class="wt-lbl">Frühindikator</div>'
-         + '<div class="wt-mv">Ø Puls ' + sm.kv + ' · ' + sm.n + ' N.</div><span>▸</span></div>';
+         + '<div class="wt-mv">Ø Puls ' + sm.kv + ' · ' + sm.n + ' N.</div><span><i class=chev-r></i></span></div>';
   }
   return '<div class="wt-card">'
-    + '<div class="wt-hd"><button type="button" class="wt-lbl wt-fold" onclick="frCard()">Frühindikator <span>▾</span></button><div class="wt-k">'
+    + '<div class="wt-hd"><button type="button" class="wt-lbl wt-fold" onclick="frCard()">Frühindikator <span><i class=chev-d></i></span></button><div class="wt-k">'
     + '<span class="wt-kv">' + sm.kv + '</span>'
     + '<div class="wt-sub">Ø Nachtpuls ' + (sm.goal ? kc(sm.goal) : "?") + ' kcal · ' + sm.n + (sm.n === 1 ? ' Nacht' : ' Nächte') + '</div></div></div>'
     + body(ou)

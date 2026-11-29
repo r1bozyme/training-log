@@ -1102,7 +1102,7 @@ function renderPicker() {
     /* 03.11. Variante B: die volle Liste erst auf Tipp – sonst steht der
        ganze Katalog zwischen Suche und „Ziel & Basis“. */
     if (oft.length && !fAllOpen) {
-      box.innerHTML = html + '<div class="flinks"><button class="flink" onclick="foodAllToggle()">Alle Kategorien ▸</button>' +
+      box.innerHTML = html + '<div class="flinks"><button class="flink" onclick="foodAllToggle()">Alle Kategorien <i class=chev-r></i></button>' +
         '<button class="flink dim" onclick="foodNewToggle()">' + (fNewOpen ? "Abbrechen" : "+ Eigenes Produkt") + "</button></div>";
       return;
     }
@@ -1110,7 +1110,7 @@ function renderPicker() {
   html += Object.keys(groups).sort(function (a, b) { return order(a) - order(b); }).map(function (g) {
     return '<div class="fgrp">' + g + "</div>" + groups[g].slice().sort(alpha).map(function (p) { return row(p, "c"); }).join("");
   }).join("");
-  html += '<div class="flinks">' + (!q && fAllOpen ? '<button class="flink" onclick="foodAllToggle()">Kategorien einklappen ▴</button>' : "<span></span>") +
+  html += '<div class="flinks">' + (!q && fAllOpen ? '<button class="flink" onclick="foodAllToggle()">Kategorien einklappen <i class=chev-u></i></button>' : "<span></span>") +
     '<button class="flink dim" onclick="foodNewToggle()">' + (fNewOpen ? "Abbrechen" : "+ Eigenes Produkt") + "</button></div>";
   box.innerHTML = html;
 }
@@ -1331,7 +1331,7 @@ window.buildFood = function () {
       '<div class="fin"><div class="fitn">' + esc(titel) + "</div>" +
       '<div class="fitm">' + arr.length + " Posten · " + n0(su.kcal) + " kcal · " + n0(su.kh) + " KH · " + n0(su.f) + " F · " + n0(su.p) + " P" +
         (extra || "") + "</div></div>" +
-      '<span class="fbaschev">' + (open ? "▾" : "▸") + "</span></div>" +
+      '<span class="fbaschev">' + (open ? "<i class=chev-d></i>" : "<i class=chev-r></i>") + "</span></div>" +
       (open ? '<div class="fbaslist">' + arr.map(function (it) { return itemRow(it, true); }).join("") : "");
   }
 
@@ -1373,11 +1373,11 @@ window.buildFood = function () {
     if (!rs.length) return "";
     if (z === "Mittag" && mittagDa && !fMittagOpen) {
       return '<div class="fgrp">Mittag</div><div class="fzu" onclick="foodMittagToggle()">' + rs.length + " Rezepte · " +
-        (items.some(function (it) { return it.gz === "Mittag"; }) ? "heute schon eingetragen" : "eingeklappt") + " ▸</div>";
+        (items.some(function (it) { return it.gz === "Mittag"; }) ? "heute schon eingetragen" : "eingeklappt") + " <i class=chev-r></i></div>";
     }
     rs.sort(function (a, b) { return rezSum(a).f - rezSum(b).f; });
     return '<div class="fgrp fgrpz"><span>' + (z === "Eigene" ? "Eigene Mahlzeiten" : z) + "</span>" +
-      (z === "Mittag" && mittagDa ? '<button class="flink dim" onclick="foodMittagToggle()">einklappen ▴</button>' : "") + "</div>" +
+      (z === "Mittag" && mittagDa ? '<button class="flink dim" onclick="foodMittagToggle()">einklappen <i class=chev-u></i></button>' : "") + "</div>" +
       rs.map(function (r) {
         var rs2 = rezSum(r);
         var ueber = items.length ? rs2.kcal - rest.kcal : 0;
@@ -1439,7 +1439,7 @@ window.buildFood = function () {
   var ziel = '<div class="fsec fset">' +
     '<div class="fsethead" onclick="foodSetToggle()"><div class="fsub" style="margin:0">Ziel & Basis</div>' +
       '<div class="fsetsum">' + n0(g.kcal) + " kcal · Basis " + basOn.length + " Posten" + (chkCount ? " · " + chkCount + " ?" : "") + "</div>" +
-      '<span class="fbaschev">' + (fSetOpen ? "▾" : "▸") + "</span></div>" +
+      '<span class="fbaschev">' + (fSetOpen ? "<i class=chev-d></i>" : "<i class=chev-r></i>") + "</span></div>" +
     (fSetOpen ?
       '<div class="fbasisbody">' +
         '<div class="fgoal">' + n0(g.kcal) + " kcal · " + n0(g.kh) + " g KH · " + n0(g.f) + " g Fett · " + n0(g.p) + " g Protein</div>" +
@@ -1485,7 +1485,7 @@ window.buildFood = function () {
      „Abgewandelt“ öffnen es von selbst) */
   var addOpen = fAddOpen || fNewOpen || !!fSearch;
   var add = '<div class="fsec"><button type="button" class="fsub fadd-h" aria-expanded="' + addOpen + '" onclick="foodAddToggle()">' +
-      "<span>Mahlzeiten &amp; Produkte</span><span>" + (addOpen ? "▾" : "▸") + "</span></button>" +
+      "<span>Mahlzeiten &amp; Produkte</span><span>" + (addOpen ? "<i class=chev-d></i>" : "<i class=chev-r></i>") + "</span></button>" +
     (addOpen ?
     '<div class="fseg" style="margin-top:10px"><button class="' + (fAddTab === "m" ? "on" : "") + '" onclick="foodTab(\'m\')">Mahlzeiten</button>' +
       '<button class="' + (fAddTab === "p" ? "on" : "") + '" onclick="foodTab(\'p\')">Produkte</button></div>' +

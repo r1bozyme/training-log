@@ -337,7 +337,7 @@ function scale(prefix, cur, fn) {
 }
 function moreBtn(key, label) {
   const on = tlWerte.isMore(key);
-  return `<button type="button" class="wt-more${on ? " open" : ""}" onclick="tlWerte.more('${key}')">${label}<span>${on ? "▾" : "▸"}</span></button>`;
+  return `<button type="button" class="wt-more${on ? " open" : ""}" onclick="tlWerte.more('${key}')">${label}<span>${on ? "<i class=chev-d></i>" : "<i class=chev-r></i>"}</span></button>`;
 }
 function todayRow(label, value, dim, edKey, edTitle) {
   return `<div class="wt-today"><div class="wt-tl">${label}</div><div class="wt-tv${dim ? " dim" : ""}">${value}</div>`
@@ -345,7 +345,7 @@ function todayRow(label, value, dim, edKey, edTitle) {
     + `</div>`;
 }
 function mini(key, label, text, warn) {
-  return `<div class="wt-mini" onclick="tlWerte.show('${key}')"><div class="wt-lbl">${label}</div><div class="wt-mv${warn ? " warn" : ""}">${text}</div><span>▸</span></div>`;
+  return `<div class="wt-mini" onclick="tlWerte.show('${key}')"><div class="wt-lbl">${label}</div><div class="wt-mv${warn ? " warn" : ""}">${text}</div><span><i class=chev-r></i></span></div>`;
 }
 function avgWin(arr, key, date, lo, hi) {
   const v = arr.filter(d => typeof d[key] === "number" && dayDiff(d.date, date) >= lo && dayDiff(d.date, date) < hi).map(d => d[key]);

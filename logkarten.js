@@ -100,7 +100,7 @@ function renderLog() {
         '<span class="lk-b">' + einh.map(function (u) { return '<span class="ebdg badge-' + u + '">' + String(u).toUpperCase() + '</span>'; }).join("") + '</span>' +
         '<span class="lk-m">' + es.length + (es.length === 1 ? " Übung" : " Übungen") + '</span>' +
         (hoch ? '<span class="ubdg">↑' + (hoch > 1 ? hoch : "") + '</span>' : "") +
-        '<span class="lk-c">' + (auf ? "▾" : "▸") + '</span>' +
+        '<span class="lk-c">' + (auf ? "<i class=chev-d></i>" : "<i class=chev-r></i>") + '</span>' +
         (tagStudio ? '<span class="lk-s">' + stTag(tagStudio) + '</span>' : "") +
       '</button>' +
       (auf ? '<div class="lk-list">' + es.map(function (e) { return zeile(e, tagStudio); }).join("") + '</div>' : "") +
@@ -132,7 +132,7 @@ function datenBox() {
   if (tb && tb.parentNode !== xin) xin.appendChild(tb);
   var auf = !!ui().daten;
   box.querySelector(".lk-x").classList.toggle("auf", auf);
-  box.querySelector(".lk-x .lk-c").textContent = auf ? "▾" : "▸";
+  box.querySelector(".lk-x .lk-c").innerHTML = auf ? "<i class=chev-d></i>" : "<i class=chev-r></i>";
   xin.style.display = auf ? "" : "none";
   if (view.lastElementChild !== box) view.appendChild(box);
 }

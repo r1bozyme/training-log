@@ -357,7 +357,7 @@ function renderKarte(box, slot) {
   var a = mess(), last = a[a.length - 1], prev = a[a.length - 2];
   if (S.focus && !W.isShown("inbody")) {
     box.innerHTML = '<div class="wt-mini" onclick="tlWerte.show(\'inbody\')"><div class="wt-lbl">InBody</div><div class="wt-mv">' +
-      (last ? "SMM " + f1(last.smm) + " · KFA " + f1(last.kfa) + " %" : "–") + '</div><span>▸</span></div>';
+      (last ? "SMM " + f1(last.smm) + " · KFA " + f1(last.kfa) + " %" : "–") + '</div><span><i class=chev-r></i></span></div>';
     return;
   }
   var h = '<div class="wt-card"><div class="wt-hd"><div class="wt-lbl">InBody</div><div class="wt-k">';
@@ -374,7 +374,7 @@ function renderKarte(box, slot) {
   h += ibVerlauf(a, W);
   h += '<div class="wt-in">' + addBtns() + '</div>';
   var open = W.isMore("inbody");
-  h += '<button type="button" class="wt-more' + (open ? " open" : "") + '" onclick="tlWerte.more(\'inbody\')">Messungen &amp; Hinweis<span>' + (open ? "▾" : "▸") + '</span></button>';
+  h += '<button type="button" class="wt-more' + (open ? " open" : "") + '" onclick="tlWerte.more(\'inbody\')">Messungen &amp; Hinweis<span>' + (open ? "<i class=chev-d></i>" : "<i class=chev-r></i>") + '</span></button>';
   if (open) {
     if (a.length) {
       h += '<div class="ib-list">' + a.slice().reverse().map(function (m) {
