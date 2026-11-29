@@ -218,7 +218,7 @@ function buildVorrat() {
   var opts = Object.keys(P).filter(function (id) { return !known[id]; })
     .map(function (id) { return P[id]; }).sort(function (a, b) { return a.n.localeCompare(b.n, "de"); });
   var hidden = L.filter(function (r) { return r.hide; });
-  h = '<div class="fsec"><button class="fbtn2 prim" style="width:100%" onclick="tlScan.open(\'vorrat\')">▦ Einkauf scannen</button>' +
+  h = '<div class="fsec"><button class="fbtn2 prim" style="width:100%" onclick="tlScan.open(\'vorrat\')">' + (window.tlScanIcon || "▦") + ' Einkauf scannen</button>' +
     '<div class="fhint">Jede gescannte Packung bucht +1. Produkte einmal unter Heute › Produkte scannen und verknüpfen.</div></div>' + h;
   h += '<div class="fsec"><div class="fsub">Weitere Produkte</div>' +
     '<div class="fbaddrow"><select onchange="vrAdd(this)"><option value="">+ Produkt aus dem Tracker …</option>' +

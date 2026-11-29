@@ -1226,6 +1226,10 @@ function fMoreLayer() {
 window.foodMoreToggle = function () { fMoreOpen = !fMoreOpen; fMoreLayer(); buildFood(); };
 window.foodGrpToggle = function (gid) { fGrpOpen[gid] = !fGrpOpen[gid]; buildFood(); };
 
+/* 29.11.: Scanner-Symbol (Rahmenecken + Striche) statt „▦“ – eine Quelle
+   für tracker.js, vorrat.js und den runden Knopf in scan.js (lädt danach) */
+window.tlScanIcon = '<svg class="scan-ic" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 7V3h4M15 3h4v4M19 15v4h-4M7 19H3v-4M7 7v8M10 7v8M13 7v8M16 7v8"/></svg>';
+
 /* ─── Render: Gesamt ────────────────────────────────────── */
 window.buildFood = function () {
   applyNov();
@@ -1492,7 +1496,7 @@ window.buildFood = function () {
     (fAddTab === "m"
       ? rezHtml + '<div class="fhint">Ein Tap trägt das Rezept ein. Abgewandelt? In der Liste aufklappen und mit ✎ anpassen.</div>'
       : '<div class="fsrow"><input type="text" class="fsearch" placeholder="Suchen … (z. B. Ei, Brot, Tofu)" value="' + esc(fSearch) + '" oninput="foodSearch(this.value)">' +
-        '<button class="fscanb" aria-label="Barcode scannen" onclick="tlScan.open(\'food\')">▦</button></div>' +
+        '<button class="fscanb" aria-label="Barcode scannen" onclick="tlScan.open(\'food\')">' + (window.tlScanIcon || "▦") + '</button></div>' +
         '<div id="f-picker"></div>' + neu) : "") +
     "</div>";
 
@@ -1614,7 +1618,7 @@ var CSS = [
 ".frez.eng .frezm { color:var(--bad); }",
 ".fchk { cursor:pointer; }",
 ".fsrow { display:flex; gap:8px; margin:12px 0; align-items:stretch; } .fsrow .fsearch { flex:1; min-width:0; margin:0 !important; }",
-".fscanb { flex:0 0 48px; border:1px solid var(--border); border-radius:12px; background:var(--surface); font-size:22px; line-height:1; color:inherit; }",
+".fscanb { flex:0 0 48px; border:1px solid var(--border); border-radius:12px; background:var(--surface); font-size:22px; line-height:1; color:inherit; display:flex; align-items:center; justify-content:center; }",
 ".fbasgrp { cursor:pointer; }",
 ".fbaschev { font-size:13px; color:var(--dim); width:14px; text-align:center; flex-shrink:0; }",
 ".fbaslist { padding-left:12px; border-left:2px solid var(--border); margin:2px 0 6px; }",

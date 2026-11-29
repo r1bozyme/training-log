@@ -380,12 +380,14 @@ function fabSync() {
   fab.setAttribute("aria-label", vr ? "Einkauf scannen" : "Barcode scannen");
   document.body.classList.toggle("scanfab-on", show);
 }
+/* 29.11.: Scanner-Symbol kommt aus tracker.js (window.tlScanIcon) */
+var SCAN_IC = window.tlScanIcon || "▦";
 function fabInit() {
   var app = document.getElementById("app");
   if (!app || fab) return;
   fabCss();
   fab = document.createElement("button");
-  fab.type = "button"; fab.textContent = "▦"; fab.hidden = true;
+  fab.type = "button"; fab.innerHTML = SCAN_IC; fab.hidden = true;
   fab.onclick = function () { open(fab.getAttribute("data-m")); };
   document.body.appendChild(fab);
   var t = 0;
