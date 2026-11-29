@@ -2,6 +2,15 @@
    tracker.js — Makro-Tracking + Abendpensum
    Stand: 30. September 2026 (Rezeptstand Plan-Rev. 30.09.)
 
+   29.11. – Heute aufgeräumt (Variante A):
+   · Kacheln zeigen groß, was übrig ist (Protein: offen/erreicht),
+     gegessen/Ziel klein darunter. Der Kasten „Restbudget“ ist eine
+     Zeile („Noch ~1.670 kcal · eiweiß- und KH-betont, Fett ≤ 44 g“).
+   · „Mahlzeiten & Produkte“ zugeklappt (fAddOpen, nur Sitzung); Suche
+     und neues Produkt öffnen es von selbst.
+   · „✈ Reise-Modus starten“ im Menü „Tag ▴“; oben nur ohne Posten
+     (reise.js). Mehr Platz unter dem Inhalt für die schwebenden Knöpfe.
+
    30.09. – Oktober-Review:
    · Gemüse fest in den Rezepten: Brokkoli TK 200 g in Rezept 1
      und 2, rote Paprika in Rezept 3 (statt "Gemüse gemischt") und
@@ -1199,6 +1208,12 @@ function renderDayNav(d) {
   if (nx) nx.disabled = d >= t;
 }
 window.foodTab = function (t) { fAddTab = t; buildFood(); };
+var fAddOpen = false;   // nur für diese Sitzung
+window.foodAddToggle = function () {
+  fAddOpen = !(fAddOpen || fNewOpen || !!fSearch);
+  if (!fAddOpen) { fNewOpen = false; fSearch = ""; }
+  buildFood();
+};
 window.foodAllToggle = function () { fAllOpen = !fAllOpen; renderPicker(); };
 window.foodMittagToggle = function () { fMittagOpen = !fMittagOpen; buildFood(); };
 /* 11.11.: Tag-Menü als Ebene für Android-Zurück (back.js) */
@@ -1233,56 +1248,51 @@ window.buildFood = function () {
     return (a.left / a.goal) - (b.left / b.goal);
   })[0];
 
+  /* 29.11. (Variante A): groß steht, was übrig ist – gegessen/Ziel klein
+     darunter. Vorher standen dieselben Zahlen zweimal (Kacheln + Restbudget). */
   var bars = [
-    { lbl:"KCAL", used:s.kcal, goal:g.kcal },
-    { lbl:"KH",   used:s.kh,   goal:g.kh },
-    { lbl:"FETT", used:s.f,    goal:g.f },
-    { lbl:"PROT", used:s.p,    goal:g.p }
+    { lbl:"KCAL", used:s.kcal, goal:g.kcal, u:"" },
+    { lbl:"KH",   used:s.kh,   goal:g.kh,   u:"g " },
+    { lbl:"FETT", used:s.f,    goal:g.f,    u:"g " },
+    { lbl:"PROT", used:s.p,    goal:g.p,    u:"g ", min:1 }
   ].map(function (b) {
     var pct = b.goal ? Math.min(b.used / b.goal * 100, 100) : 0;
     var over = b.goal && b.used > b.goal;
     var cls = over ? "over" : (pct >= 85 ? "tight" : "");
-    if (b.lbl === "PROT") cls = (b.goal && b.used >= b.goal) ? "done" : "";   // Mindestziel: nie Warnfarbe
+    if (b.min) cls = (b.goal && b.used >= b.goal) ? "done" : "";   // Mindestziel: nie Warnfarbe
+    var left = b.goal - b.used, big, sub;
+    if (b.min) { big = left > 0 ? n0(left) : "✓"; sub = left > 0 ? b.u + "offen" : "erreicht"; }
+    else if (left >= 0) { big = n0(left); sub = b.u + "übrig"; }
+    else { big = "+" + n0(-left); sub = b.u + "darüber"; }
     return '<div class="fbar">' +
       '<div class="fbl">' + b.lbl + "</div>" +
-      '<div class="fbv ' + cls + '">' + n0(b.used) + '<span class="fbg">/' + n0(b.goal) + "</span></div>" +
+      '<div class="fbv ' + cls + '">' + big + "</div>" +
+      '<div class="fbs">' + sub + "</div>" +
       '<div class="fbtrack"><div class="fbfill ' + cls + '" style="width:' + pct.toFixed(1) + '%"></div></div>' +
+      '<div class="fbu">' + n0(b.used) + "/" + n0(b.goal) + "</div>" +
       "</div>";
   }).join("");
 
-  /* Abendpensum */
-  var pensum;
-  if (!items.length) {
-    pensum = "";
-  } else {
+  /* Restbudget (29.11., Variante A): eine Zeile unter den Kacheln statt
+     eigenem Kasten mit drei Sätzen. Fett und kcal sind Obergrenzen,
+     Protein Mindestziel, KH füllen auf (18.11.). */
+  var pensum = "";
+  if (items.length) {
     var pcls = rest.kcal < 0 ? "over" : (rest.kcal < 250 ? "tight" : "");
     var line;
     if (rest.kcal < 0) {
-      line = "Das Tagesziel ist um <strong>" + n0(-rest.kcal) + " kcal</strong> überschritten. Ein einzelner Tag darüber ist ohne Bedeutung – die Wochensumme zählt.";
+      line = "Tagesziel um <strong>" + n0(-rest.kcal) + " kcal</strong> überschritten – die Wochensumme zählt.";
     } else if (binder.left < 0) {
-      line = "<strong>" + binder.lbl + "</strong> ist bereits " + n1(-binder.left) + " g über dem Ziel, während noch " + n0(rest.kcal) + " kcal offen sind. Die Restkalorien müssen aus den anderen beiden Makros kommen.";
+      line = "<strong>" + binder.lbl + "</strong> " + n1(-binder.left) + " g über dem Ziel – die restlichen " + n0(rest.kcal) + " kcal aus KH und Protein.";
     } else {
-      line = "Bindender Faktor: <strong>" + binder.lbl + "</strong> – davon sind nur noch " +
-             (binder.k === "kcal" ? n0(binder.left) + " kcal" : n1(binder.left) + " g") +
-             " frei (" + Math.round(binder.left / binder.goal * 100) + " % des Tagesziels). Das Abendessen daran ausrichten.";
+      var proBet = rest.p > 0 && rest.p >= g.p * 0.1, khBet = rest.kh > 0 && rest.kh * 4 >= rest.kcal * 0.5;
+      var richt = proBet && khBet ? "eiweiß- und KH-betont" : proBet ? "eiweißbetont" : khBet ? "KH-betont" : "";
+      var fettKnapp = binder.k === "f";
+      line = "<strong>Noch ~" + n0(Math.round(rest.kcal / 10) * 10) + " kcal</strong>" +
+        (richt ? " · " + richt : "") +
+        (fettKnapp ? " · <strong>Fett nur noch " + n0(rest.f) + " g</strong>" : ", Fett ≤ " + n0(rest.f) + " g");
     }
-    /* 18.11.: Protein als Mindestziel, KH-Lücke als Richtung */
-    if (rest.kcal >= 0) {
-      if (rest.p <= 0) line += "<br>Protein: Ziel erreicht ✓ – mehr ist unproblematisch.";
-      else if (rest.p < g.p * 0.1) line += "<br>Protein: fast erreicht (noch " + n0(rest.p) + " g) – ergibt sich nebenbei.";
-      else line += "<br>Protein: noch <strong>" + n0(rest.p) + " g</strong> offen – proteinbetont essen.";
-      if (rest.kh > 0 && rest.kh * 4 >= rest.kcal * 0.5)
-        line += "<br>KH-Lücke: <strong>" + n0(rest.kh) + " g</strong> – kohlenhydratbetont essen.";
-    }
-    pensum = '<div class="fpensum ' + pcls + '">' +
-      '<div class="fph">RESTBUDGET</div>' +
-      '<div class="fpgrid">' +
-        '<div><div class="fpn2">' + n0(rest.kcal) + '</div><div class="fpl">kcal</div></div>' +
-        '<div><div class="fpn2">' + n0(rest.kh)   + '</div><div class="fpl">g KH</div></div>' +
-        '<div><div class="fpn2">' + n0(rest.f)    + '</div><div class="fpl">g Fett</div></div>' +
-        '<div><div class="fpn2">' + n0(rest.p)    + '</div><div class="fpl">g Prot.</div></div>' +
-      "</div>" +
-      '<div class="fpline">' + line + "</div></div>";
+    pensum = '<div class="fpline1 ' + pcls + '">' + line + "</div>";
   }
 
   /* Tagesliste */
@@ -1342,8 +1352,8 @@ window.buildFood = function () {
       var gid = String(it.gid).replace(/[^\w-]/g, "");
       rows.push(grpRow(it.gn || "Mahlzeit", arr, !!fGrpOpen[gid], "foodGrpToggle('" + gid + "')") + (fGrpOpen[gid] ? "</div>" : ""));
     });
-    liste = '<div class="fsec"><div class="fsubrow"><div class="fsub">' + "Erfasst · " + items.length + " Posten</div>" +
-      '<button class="flink dim" onclick="foodRezSaveDay()">Als Mahlzeit sichern</button></div>' +
+    /* 29.11.: „Als Mahlzeit sichern“ nur noch im Menü „Tag ▴“ */
+    liste = '<div class="fsec"><div class="fsubrow"><div class="fsub">' + "Erfasst · " + items.length + " Posten</div></div>" +
       basRow + rows.join("") +
       (tripOn ? '<div class="fhint"><strong>Reisetag</strong> – zählt nicht für den Abgleich mit der Waage.</div>'
        : (estOn ? '<div class="fhint"><strong>Geschätzt</strong> – zählt nicht für den Abgleich mit der Waage.</div>' : "")) +
@@ -1471,14 +1481,19 @@ window.buildFood = function () {
   /* 03.11. Variante B: ein „Hinzufügen“ mit zwei Reitern statt zwei Karten.
      Neues Produkt öffnet den Produkte-Reiter. */
   if (fNewOpen) fAddTab = "p";
-  var add = '<div class="fsec"><div class="fsub">Hinzufügen</div>' +
-    '<div class="fseg"><button class="' + (fAddTab === "m" ? "on" : "") + '" onclick="foodTab(\'m\')">Mahlzeiten</button>' +
+  /* 29.11.: zugeklappt, bis man es braucht (Suche, neues Produkt oder
+     „Abgewandelt“ öffnen es von selbst) */
+  var addOpen = fAddOpen || fNewOpen || !!fSearch;
+  var add = '<div class="fsec"><button type="button" class="fsub fadd-h" aria-expanded="' + addOpen + '" onclick="foodAddToggle()">' +
+      "<span>Mahlzeiten &amp; Produkte</span><span>" + (addOpen ? "▾" : "▸") + "</span></button>" +
+    (addOpen ?
+    '<div class="fseg" style="margin-top:10px"><button class="' + (fAddTab === "m" ? "on" : "") + '" onclick="foodTab(\'m\')">Mahlzeiten</button>' +
       '<button class="' + (fAddTab === "p" ? "on" : "") + '" onclick="foodTab(\'p\')">Produkte</button></div>' +
     (fAddTab === "m"
       ? rezHtml + '<div class="fhint">Ein Tap trägt das Rezept ein. Abgewandelt? In der Liste aufklappen und mit ✎ anpassen.</div>'
       : '<div class="fsrow"><input type="text" class="fsearch" placeholder="Suchen … (z. B. Ei, Brot, Tofu)" value="' + esc(fSearch) + '" oninput="foodSearch(this.value)">' +
         '<button class="fscanb" aria-label="Barcode scannen" onclick="tlScan.open(\'food\')">▦</button></div>' +
-        '<div id="f-picker"></div>' + neu) +
+        '<div id="f-picker"></div>' + neu) : "") +
     "</div>";
 
   /* 03.11.: Tagesaktionen als schwebender Knopf wie „＋ Eintrag“ im Training –
@@ -1498,6 +1513,8 @@ window.buildFood = function () {
           opt("foodEst()", (estOn ? "✓ " : "") + "Werte teilweise geschätzt", "Bäcker, Restaurant – fällt aus der Kalibrierung", estOn ? "on" : "") +
           opt("foodTrip()", (tripOn ? "✓ " : "") + "Reisetag", "Fällt aus der Energiebilanz", tripOn ? "on" : "") +
           opt("foodRezSaveDay()", "Als Mahlzeit sichern", "Posten außerhalb der Basis") +
+          (typeof window.reiseStart === "function" && window.tlReise && !window.tlReise.aktivAm(d) && isToday
+            ? opt("reiseStart()", "✈ Reise-Modus starten", "Zeitraum von–bis, Reise-Basis") : "") +
           opt("foodClear()", "Tag leeren", "", "danger") +
         "</div>" : "") +
       '<button class="ffab' + (st ? " done" : "") + (fMoreOpen ? " open" : "") + '" onclick="foodMoreToggle()">' +
@@ -1516,6 +1533,8 @@ window.buildFood = function () {
     ab.innerHTML = act;
     fv.classList.toggle("ffab-on", !!act);
   }
+  /* Reise-Knopf oben nur ohne Posten (sonst steht er im Tag-Menü) */
+  if (window.tlReise && typeof window.tlReise.render === "function") window.tlReise.render();
 
   renderPicker();
 };
@@ -1528,6 +1547,13 @@ var CSS = [
 ".fbv { font-family:var(--fd); font-size:22px; line-height:1.1; color:var(--text); margin-top:2px; }",
 ".fbv.tight { color:var(--amb-tx); } .fbv.over { color:var(--bad); }",
 ".fbg { font-family:var(--fb); font-size:10px; font-weight:600; color:var(--dim); letter-spacing:0; }",
+".fbs { font-size:10.5px; color:var(--muted); margin-top:1px; }",
+".fbu { font-size:10px; color:var(--muted); margin-top:5px; font-variant-numeric:tabular-nums; white-space:nowrap; letter-spacing:-.2px; }",
+".fpline1 { margin:10px 20px 0; padding:10px 14px; border-radius:10px; background:var(--surface); border:1px solid var(--border); font-size:13px; line-height:1.45; color:var(--text-2); }",
+".fpline1 strong { color:var(--text); }",
+".fpline1.tight { border-color:var(--amb); background:var(--amb-bg); }",
+".fpline1.over { border-color:var(--bad-2); background:var(--bad-bg); }",
+".fsec .fadd-h { display:flex; justify-content:space-between; align-items:center; width:100%; min-height:44px; margin:-8px 0; padding:0; border:none; background:transparent; font-family:var(--fb); cursor:pointer; text-align:left; }",
 ".fbtrack { height:4px; border-radius:2px; background:var(--bg); margin-top:6px; overflow:hidden; }",
 ".fbfill { height:100%; background:var(--text); transition:width .25s; }",
 ".fbfill.tight { background:var(--amb); } .fbfill.over { background:var(--bad-2); }",
@@ -1651,7 +1677,7 @@ var CSS = [
 ".fover { display:inline-block; margin-top:5px; padding:2px 8px; border-radius:10px; background:var(--amb-bg); color:var(--amb-tx-3); font-size:11px; font-weight:700; }",
 ".fplus { width:32px; height:32px; border-radius:8px; border:1.5px solid var(--border); background:transparent; font-size:18px; color:var(--muted); flex-shrink:0; cursor:pointer; }",
 ".fzu { font-size:12px; color:var(--muted); padding:6px 0 2px; cursor:pointer; }",
-"#view-food.ffab-on { padding-bottom:76px; }",
+"#view-food.ffab-on { padding-bottom:150px; }",
 ".ffab { position:fixed; right:max(16px, calc(50% - 224px)); bottom:calc(92px + var(--sb)); z-index:102; border:none; border-radius:99px;",
 "  padding:14px 20px; background:var(--neutral); color:var(--on-neutral); font-family:var(--fb); font-weight:700; font-size:14px;",
 "  box-shadow:0 4px 14px rgba(0,0,0,.18); cursor:pointer; }",

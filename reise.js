@@ -50,7 +50,7 @@ function cfg() {
 function save(c) { localStorage.setItem(KEY, JSON.stringify(c)); }
 function aktivAm(d) { var c = cfg(); return !!(c.von && c.bis && d >= c.von && d <= c.bis); }
 
-window.tlReise = { aktivAm: aktivAm, zeitraum: function () { var c = cfg(); return c.von ? { von: c.von, bis: c.bis } : null; },
+window.tlReise = { aktivAm: aktivAm, render: function () { render(); }, zeitraum: function () { var c = cfg(); return c.von ? { von: c.von, bis: c.bis } : null; },
                    basis: function () { return cfg().basis.filter(function (b) { return b.menge > 0; }); } };
 
 /* ─── Reisetage markieren (tl-d.trip), je Tag einmal ─── */
@@ -173,7 +173,9 @@ function render() {
   var box = document.getElementById("rs-cont"); if (!box) return;
   var c = cfg(), h = heute();
   if (!c.von || c.bis < h) {
-    box.innerHTML = '<button class="rs-start" onclick="reiseStart()">✈ Reise-Modus starten</button>';
+    /* 29.11.: Mit Posten steht der Start im Menü „Tag ▴“ (tracker.js) */
+    var heuteDa = trackerDatum() === h && (readJSON("tl-f", {})[h] || []).length;
+    box.innerHTML = heuteDa ? "" : '<button class="rs-start" onclick="reiseStart()">✈ Reise-Modus starten</button>';
     return;
   }
   if (c.von > h) { box.innerHTML = ""; return; }
