@@ -30,7 +30,9 @@
    weiter ab dem Wechsel. Das Fenster erscheint deshalb ab Tag 21 und bleibt
    bis Tag 35 – erst dann liegt die erste Woche auch außerhalb der 28 Tage;
    bis dahin trägt der 28-Tage-Block einen Hinweis.
-   Karte in Ernährung › Heute unter dem Tagesinhalt.
+   Karte in Körper › Werte, Gruppe Energiebilanz hinter InBody (29.11.,
+   vorher unter Ernährung › Heute); eingeklappt eine Zeile, Zustand eb in
+   tlui-werte.
 
    Rechenkern auch per require nutzbar (Auswerteskript in training-log-data).
    ═══════════════════════════════════════════════════ */
@@ -142,8 +144,22 @@ function render() {
   h += '<div class="fhint">Rechnung: Zufuhr − Trend × 7.000 kcal/kg. Saubere Tage = abgeschlossen, nicht „geschätzt“, nicht „Reise“. ' +
     'Das Band fasst drei Unsicherheiten zusammen: Gewichtstrend, Streuung der Zufuhr und Auswahl – die Zufuhr stammt nur aus sauberen Tagen, ' +
     'das Gewicht aus allen (Annahme: die übrigen Tage weichen um bis zu ±' + ABW + ' kcal ab).</div>';
-  box.innerHTML = '<div class="fsec"><div class="fsub">Energiebilanz · geschätzte Erhaltung</div>' + h + '</div>';
+  /* 29.11.: Karte im Werte-Tab (Gruppe Energiebilanz), eingeklappt eine Zeile */
+  var kv = r28.ok ? "≈ " + fmt(r28.erhaltung) + " ± " + fmt(r28.band) + " kcal" : "noch zu wenig Daten";
+  if (!offen()) {
+    box.innerHTML = '<div class="wt-mini" onclick="ebFold()"><div class="wt-lbl">Geschätzte Erhaltung</div><div class="wt-mv">' + kv + '</div><span>▸</span></div>';
+    return;
+  }
+  box.innerHTML = '<div class="wt-card"><div class="wt-hd"><button type="button" class="wt-lbl wt-fold" onclick="ebFold()">Geschätzte Erhaltung <span>▾</span></button></div>' + h + '</div>';
 }
+
+function ui() { try { return JSON.parse(localStorage.getItem("tlui-werte")) || {}; } catch (e) { return {}; } }
+function offen() { return !!ui().eb; }
+root.ebFold = function () {
+  var s = ui(); s.eb = !s.eb;
+  try { localStorage.setItem("tlui-werte", JSON.stringify(s)); } catch (e) {}
+  render();
+};
 
 var CSS = [
   ".eb-b { padding:8px 0 10px; border-bottom:1px solid var(--border); }",
@@ -154,12 +170,13 @@ var CSS = [
 ].join("\n");
 
 function init() {
-  var fv = document.getElementById("view-food");
-  if (!fv || document.getElementById("eb-cont")) return;
+  /* 29.11.: nach Körper › Werte, Gruppe Energiebilanz (hinter InBody) */
+  var anker = document.getElementById("wt-ibsec") || document.getElementById("d-weightsec");
+  if (!anker || document.getElementById("eb-cont")) return;
   var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
-  var box = document.createElement("div"); box.id = "eb-cont";
-  fv.appendChild(box);
-  document.addEventListener("tl:view", function (e) { if (e.detail.view === "food") render(); });
+  var box = document.createElement("div"); box.id = "eb-cont"; box.className = "wt-wrap";
+  anker.parentNode.insertBefore(box, anker.nextSibling);
+  document.addEventListener("tl:view", function (e) { if (e.detail.view === "weight") render(); });
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") render(); });
   render();
 }
