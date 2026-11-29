@@ -32,7 +32,12 @@
    BEWERTUNG_AB Normalband (Ø ± 1 SD der Vergleichsphase, getönt wie der
    Gewichtskorridor) und gestrichelte Schwelle Ø + 2.
 
-   Eingebunden über oura.js (render ruft tlFrueh.card). Liest tl-d, tl-f,
+   29.11.: In Körper › Tracker steht der Frühindikator als letzte Zeile der
+   Liste „Letzte Nacht“ (oura.js ruft tlFrueh.sum für die Zeile und
+   tlFrueh.body für den aufgeklappten Inhalt); Zahlen je Phase als Tabelle.
+   tlFrueh.card bleibt als eigenständige Karte.
+
+   Eingebunden über oura.js. Liest tl-d, tl-f,
    tl-e und die Ziel-Historie; schreibt nichts außer dem Aufklappzustand
    (tlui-werte, Zweig ou.fr – nicht im Backup).
    ═══════════════════════════════════════════════════ */
@@ -42,7 +47,6 @@
 var BEWERTUNG_AB = "2027-01-15";   // Prüfung Mitte Januar (entschieden 25.11.)
 var OURA0 = "2026-11-06";          // erste Nacht mit hrAvg/temp
 var MIN_N = 21;                    // ~3 Wochen gewertete Nächte je Phase
-var MIN_DESC = 7;                  // Δ je Phase erst ab so vielen Nächten zeigen
 var C_AVG = "var(--text)", C_PT = "var(--ch-lbl)";
 
 function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -229,40 +233,42 @@ function bewertung(ph, tag, rate) {
 function ui() { try { return JSON.parse(ls("tlui-werte")) || {}; } catch (e) { return {}; } }
 function isOpen() { var o = ui().ou || {}; return o.fr === undefined ? true : !!o.fr; }
 
-function card(ou) {
+/* 29.11.: Kurzwerte für die Zeile in der Oura-Liste (oura.js) */
+function sum(ou) {
   var ns = nights(ou);
-  if (!ns.length) return "";
+  if (!ns.length) return null;
   var ph = phases(ns), cur = ph[ph.length - 1];
   var hrCur = avg(cur.ok, function (n) { return n.hr; });
-  var kv = hrCur === null ? "–" : f1(hrCur);
-  if (!isOpen()) {
-    return '<div class="wt-mini" onclick="frCard()"><div class="wt-lbl">Frühindikator</div>'
-         + '<div class="wt-mv">Ø Puls ' + kv + ' · ' + cur.ok.length + ' N.</div><span>▸</span></div>';
-  }
-  /* Zahlen je Phase (beschreibend), ältere Phasen oben */
-  var ref = ph.filter(function (p) { return p.ok.length >= MIN_DESC; })[0];
+  return { kv: hrCur === null ? "–" : f1(hrCur), goal: cur.goal, n: cur.ok.length };
+}
+
+/* Inhalt ohne Rahmen: Graphen, Tabelle je Zielphase, Bewertung.
+   29.11.: Zahlen je Phase als Tabelle statt Absätzen (Variante A). */
+function body(ou) {
+  var ns = nights(ou);
+  if (!ns.length) return "";
+  var ph = phases(ns);
+  var th = 'style="text-align:right;color:var(--muted);font-weight:700"';
+  var td = 'style="text-align:right"';
   var rowsH = ph.map(function (p) {
     var a = p.ok, ohne = a.filter(function (n) { return !n.abends; });
     var hr = avg(a, function (n) { return n.hr; }), t = avg(a, function (n) { return n.temp; }), z = avg(a, function (n) { return n.kcal; });
-    var d = ref && p !== ref && a.length >= MIN_DESC ? hr - avg(ref.ok, function (n) { return n.hr; }) : null;
-    return '<div style="margin-top:8px"><b>' + (p.goal ? kc(p.goal) : "?") + ' kcal</b> · ' + dm(addDays(p.von, 1)) + '–' + dm(addDays(p.bis, 1))
-      + ' · ' + a.length + ' von ' + p.all.length + ' Nächten gewertet'
-      + (a.length ? '<br>Zufuhr Ø ' + kc(z) + ' · Ø Puls <b>' + f1(hr) + '</b>'
-        + (ohne.length && ohne.length < a.length ? ' (ohne Abendtraining ' + f1(avg(ohne, function (n) { return n.hr; })) + ')' : '')
-        + ' · Temp ' + (t === null ? "–" : sgn(t, 2) + " °C")
-        + (d === null ? "" : ' · Δ Puls gegen ' + kc(ref.goal) + ': ' + sgn(d, 1)) : '') + '</div>';
+    var oA = ohne.length && ohne.length < a.length ? '<div style="font-size:10px;color:var(--muted)">o. A. ' + f1(avg(ohne, function (n) { return n.hr; })) + '</div>' : '';
+    return '<div><b>' + (p.goal ? kc(p.goal) : "?") + '</b><div style="font-size:10px;color:var(--muted)">' + dm(addDays(p.von, 1)) + '–' + dm(addDays(p.bis, 1)) + '</div></div>'
+      + '<div ' + td + '>' + a.length + ' / ' + p.all.length + '</div>'
+      + '<div ' + td + '>' + (a.length ? kc(z) : "–") + '</div>'
+      + '<div ' + td + '><b>' + (a.length ? f1(hr) : "–") + '</b>' + oA + '</div>'
+      + '<div ' + td + '>' + (t === null ? "–" : sgn(t, 2)) + '</div>';
   }).join("");
+  var tab = '<div style="display:grid;grid-template-columns:1.2fr .9fr 1fr 1fr .9fr;gap:8px 6px;align-items:start">'
+    + '<div style="color:var(--muted);font-weight:700">Ziel</div><div ' + th + '>Nächte</div><div ' + th + '>Zufuhr</div><div ' + th + '>Puls</div><div ' + th + '>Temp</div>'
+    + rowsH + '</div>';
   var raus = {};
   ns.forEach(function (n) { if (!n.ok) raus[n.why] = (raus[n.why] || 0) + 1; });
   var rausH = Object.keys(raus).map(function (k) { return k + " " + raus[k]; }).join(" · ");
   var rate = typeof window.tlGewichtRate === "function" ? window.tlGewichtRate() : null;
   var kor = korridor(ph, today());
-
-  return '<div class="wt-card">'
-    + '<div class="wt-hd"><button type="button" class="wt-lbl wt-fold" onclick="frCard()">Frühindikator <span>▾</span></button><div class="wt-k">'
-    + '<span class="wt-kv">' + kv + '</span>'
-    + '<div class="wt-sub">Ø Nachtpuls ' + (cur.goal ? kc(cur.goal) : "?") + ' kcal · ' + cur.ok.length + (cur.ok.length === 1 ? ' Nacht' : ' Nächte') + '</div></div></div>'
-    + '<div class="dhint" style="margin:6px 0 0">Ø Nachtpuls (Schläge/min) – Nacht nach der Zufuhr, Hintergrund = Kalorienziel</div>'
+  return '<div class="dhint" style="margin:6px 0 0">Ø Nachtpuls (Schläge/min) – Nacht nach der Zufuhr, Hintergrund = Kalorienziel</div>'
     + chart(ns, ph, "hr", Object.assign({ extra: kor.hr }, HR))
     + '<div class="dhint" style="margin:4px 0 0">Temperaturabweichung (°C, Oura-Basislinie)</div>'
     + chart(ns, ph, "temp", Object.assign({ extra: kor.temp }, TP))
@@ -271,8 +277,23 @@ function card(ou) {
     + '<span><i style="background:' + C_AVG + '"></i>Ø 7 Nächte</span>'
     + (kor.hr.band ? '<span><i style="background:var(--fc-a18)"></i>Normal ' + kc(kor.hr.ref.goal) + '</span>' : '')
     + '<span><i style="background:var(--bad-2)"></i>Schwelle' + (kor.hr.thr ? ' (Puls ' + f1(kor.hr.thr) + ')' : '') + '</span></div>'
-    + '<div class="ou-cmp">' + rowsH + (rausH ? '<div style="margin-top:8px">Nicht gewertet: ' + rausH + '</div>' : '') + '</div>'
-    + bewertung(ph, today(), rate)
+    + '<div class="ou-cmp">' + tab + (rausH ? '<div style="margin-top:10px">Nicht gewertet: ' + rausH + '</div>' : '') + '</div>'
+    + bewertung(ph, today(), rate);
+}
+
+/* Eigenständige Karte (bis 29.11. von oura.js genutzt, bleibt als Rückfall) */
+function card(ou) {
+  var sm = sum(ou);
+  if (!sm) return "";
+  if (!isOpen()) {
+    return '<div class="wt-mini" onclick="frCard()"><div class="wt-lbl">Frühindikator</div>'
+         + '<div class="wt-mv">Ø Puls ' + sm.kv + ' · ' + sm.n + ' N.</div><span>▸</span></div>';
+  }
+  return '<div class="wt-card">'
+    + '<div class="wt-hd"><button type="button" class="wt-lbl wt-fold" onclick="frCard()">Frühindikator <span>▾</span></button><div class="wt-k">'
+    + '<span class="wt-kv">' + sm.kv + '</span>'
+    + '<div class="wt-sub">Ø Nachtpuls ' + (sm.goal ? kc(sm.goal) : "?") + ' kcal · ' + sm.n + (sm.n === 1 ? ' Nacht' : ' Nächte') + '</div></div></div>'
+    + body(ou)
     + '</div>';
 }
 
@@ -281,5 +302,5 @@ window.frCard = function () {
   try { localStorage.setItem("tlui-werte", JSON.stringify(s)); } catch (e) {}
   if (window.tlOura && window.tlOura.render) window.tlOura.render();
 };
-window.tlFrueh = { card: card, nights: nights, phases: phases, bewertung: bewertung, korridor: korridor };
+window.tlFrueh = { card: card, sum: sum, body: body, nights: nights, phases: phases, bewertung: bewertung, korridor: korridor };
 })();
