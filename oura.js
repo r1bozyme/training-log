@@ -44,6 +44,15 @@
    ABWEICHUNGEN (27.11.): Karte „Alles auf einen Blick“ über den Oura-Karten
    kommt aus abw.js (window.tlAbw.card, Zustand ou.abw in "tlui-werte").
 
+   VARIANTE A (29.11.): statt sechs großer Karten eine Liste „Letzte Nacht“.
+   Je Wert eine Zeile: Wert der letzten Nacht groß (Schritte: gestern),
+   Status aus abw.js (schlechter/normal/besser, gleiche Regel wie der
+   Streifen) und Ø 7 Tage, Mini-Verlauf 14 Tage. Antippen klappt den
+   Graphen auf (Zustand ou.z in "tlui-werte", Start: alles zu); die
+   Legende steht einmal oben. Frühindikator ist die letzte Zeile.
+   Namen im Abweichungsstreifen springen per ouJump zur Zeile. Der Kopf
+   ist eine Zeile „Live · Stand … ↻“ statt Knopf + Kacheln.
+
    Keys: tl-oura (letzter Stand von data.json, Cache für Offline-Start).
    ═══════════════════════════════════════════════════ */
 (function () {
@@ -190,20 +199,19 @@ function trainDays() {
 /* ─── Karten (16.11.) ──────────────────────────── */
 /* night: Wert gehört zur Nacht, die an diesem Tag endet → "nach Training"
    heißt Training am Vortag. Schritte zählen für den Tag selbst.
-   dec: Nachkommastellen der Ø-Werte. zu: Karte startet eingeklappt. */
+   dec: Nachkommastellen der Ø-Werte. */
 var METR = [
   { f: "sleepMin", l: "Schlaf",       night: 1, dec: 0 },
   { f: "hrv",      l: "HRV",          night: 1, dec: 1, unit: " ms" },
-  { f: "rhr",      l: "Ruhepuls",     night: 1, dec: 1, zu: 1 },
-  { f: "ready",    l: "Readiness",    night: 1, dec: 0, zu: 1 },
-  { f: "sscore",   l: "Schlaf-Score", night: 1, dec: 0, zu: 1 },
-  { f: "steps",    l: "Schritte",     night: 0, dec: 0, zu: 1 }
+  { f: "rhr",      l: "Ruhepuls",     night: 1, dec: 1 },
+  { f: "ready",    l: "Readiness",    night: 1, dec: 0 },
+  { f: "sscore",   l: "Schlaf-Score", night: 1, dec: 0 },
+  { f: "steps",    l: "Schritte",     night: 0, dec: 0 }
 ];
 var C_AVG = "var(--text)", C_PT = "var(--ch-lbl)";
 
 /* Aufklappzustand: eigener Zweig in "tlui-werte" (kein tl-*-Key → nicht im Backup) */
 function ui() { try { return JSON.parse(ls("tlui-werte")) || {}; } catch (e) { return {}; } }
-function isOpen(m) { var o = ui().ou || {}; return o[m.f] === undefined ? !m.zu : !!o[m.f]; }
 function range() { return window.tlWerte ? window.tlWerte.range() : 90; }
 
 function fmtAvg(m, a) {
@@ -286,45 +294,98 @@ function chart(m, vals, isT, end, start) {
 }
 function tag(m, t) { return m.night ? (t ? "nach Training" : "nach Ruhetag") : (t ? "Trainingstag" : "Ruhetag"); }
 
-function cardHtml(m, src, train) {
+/* ─── Liste „Letzte Nacht“ (29.11., Variante A) ── */
+/* Aufklappzustand je Zeile unter "tlui-werte" Zweig ou.z (neu, alles zu) */
+function rowOpen(f) { var z = (ui().ou || {}).z || {}; return !!z[f]; }
+function setRow(f, v) {
+  var s = ui(); s.ou = s.ou || {}; s.ou.z = s.ou.z || {}; s.ou.z[f] = v;
+  lsSet("tlui-werte", JSON.stringify(s));
+}
+/* Mini-Verlauf der letzten 14 Tage bis end */
+function spark(vals, end) {
+  var W = 64, H = 24, v = [], i, lo = Infinity, hi = -Infinity;
+  for (i = 13; i >= 0; i--) { var x = vals[addDays(end, -i)]; v.push(num(x) ? x : null); if (num(x)) { lo = Math.min(lo, x); hi = Math.max(hi, x); } }
+  if (lo === Infinity) return '<span class="ou-sp"></span>';
+  var pts = [], last = null;
+  v.forEach(function (x, k) {
+    if (x === null) return;
+    last = [2 + k * (W - 4) / 13, H - 3 - (hi > lo ? (x - lo) / (hi - lo) : 0.5) * (H - 6)];
+    pts.push(last[0].toFixed(1) + "," + last[1].toFixed(1));
+  });
+  return '<svg class="ou-sp" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">'
+    + (pts.length > 1 ? '<polyline points="' + pts.join(" ") + '" fill="none" stroke="var(--ch-lbl)" stroke-width="1.5" stroke-linejoin="round"/>' : '')
+    + '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="2.6" fill="var(--text)"/></svg>';
+}
+/* Status aus abw.js (gleiche Regel wie der Streifen) */
+function statusHtml(z) {
+  if (z === null || z === undefined) return "";
+  var w = z <= -1 ? ["schlechter", "var(--bad)"] : z >= 1 ? ["besser", "var(--go-dot)"] : ["normal", "var(--dim)"];
+  return '<i style="background:' + w[1] + '"></i>' + w[0] + ' · ';
+}
+function chevron(open) { return '<span class="ou-rc" aria-hidden="true">' + (open ? "▾" : "▸") + '</span>'; }
+
+/* ref: Tag, dessen Wert groß steht (letzte Nacht bzw. gestern bei Schritten) */
+function rowHtml(m, src, train, ref, zs) {
   var vals = {}, keys = [];
   Object.keys(src).forEach(function (k) { if (num(src[k][m.f])) { vals[k] = src[k][m.f]; keys.push(k); } });
   if (!keys.length) return "";
   keys.sort();
   var end = keys[keys.length - 1], first = keys[0];
+  if (ref > end) ref = end;
   var cur = win(vals, end, 6, 0), old = win(vals, end, 13, 7);
   var dlt = cur && old && cur.n >= 3 && old.n >= 3 ? cur.a - old.a : null;
-  var kv = cur ? fmtAvg(m, cur.a) : "–";
+  var v = vals[ref], open = rowOpen(m.f);
+  var big = !num(v) ? "–" : m.f === "sleepMin" ? fmtSleep(v).replace(" h", "") : fmtVal(m.f, v);
+  var unit = m.f === "sleepMin" ? "h" : m.f === "hrv" ? "ms" : "";
+  var lbl = m.f === "steps" ? (ref === addDays(localDate(new Date()), -1) ? "Schritte gestern" : "Schritte " + shortD(ref)) : m.l;
 
-  if (!isOpen(m)) {
-    return '<div class="wt-mini" onclick="ouCard(\'' + m.f + '\')"><div class="wt-lbl">' + m.l + '</div>'
-         + '<div class="wt-mv">Ø ' + kv + (dlt === null ? "" : " · " + fmtDelta(m, dlt)) + '</div><span>▸</span></div>';
-  }
+  var h = '<div class="ou-r" id="ou-r-' + m.f + '"><button type="button" class="ou-rb" onclick="ouRow(\'' + m.f + '\')" aria-expanded="' + open + '">'
+    + '<div class="ou-rl"><div class="wt-lbl">' + lbl + '</div><div class="ou-rs">' + statusHtml(zs[m.f]) + 'Ø 7 T ' + (cur ? fmtAvg(m, cur.a) : "–") + '</div></div>'
+    + spark(vals, ref)
+    + '<div class="ou-rv">' + big + (unit ? '<small>' + unit + '</small>' : '') + '</div>' + chevron(open) + '</button>';
+  if (!open) return h + '</div>';
 
   var days = range();
   var start = days ? addDays(end, -(days - 1)) : first;
   if (start < first) start = first;
   var isT = function (d) { return !!train[m.night ? addDays(d, -1) : d]; };
-  /* Training gegen Ruhe über den gezeigten Zeitraum */
   var T = { s: 0, n: 0 }, R = { s: 0, n: 0 };
   keys.forEach(function (k) { if (k < start) return; var g = isT(k) ? T : R; g.s += vals[k]; g.n++; });
-  var cmp;
-  if (T.n >= 3 && R.n >= 3) {
-    cmp = '<b>' + fmtAvg(m, T.s / T.n) + '</b> ' + tag(m, true) + ' (' + T.n + ') · <b>' + fmtAvg(m, R.s / R.n) + '</b> ' + tag(m, false) + ' (' + R.n + ')';
-  } else {
-    cmp = 'Vergleich Training / Ruhe ab je 3 Tagen (bisher ' + T.n + ' / ' + R.n + ').';
-  }
+  var cmp = T.n >= 3 && R.n >= 3
+    ? '<b>' + fmtAvg(m, T.s / T.n) + '</b> ' + tag(m, true) + ' (' + T.n + ') · <b>' + fmtAvg(m, R.s / R.n) + '</b> ' + tag(m, false) + ' (' + R.n + ')'
+    : 'Vergleich Training / Ruhe ab je 3 Tagen (bisher ' + T.n + ' / ' + R.n + ').';
+  return h + '<div class="ou-ro">' + chart(m, vals, isT, end, start)
+    + '<div class="ou-cmp">Ø 7 Tage <b>' + (cur ? fmtAvg(m, cur.a) : "–") + '</b> · Vorwoche ' + (old && old.n >= 3 ? fmtAvg(m, old.a) : "–")
+    + (dlt === null ? "" : ' (' + fmtDelta(m, dlt) + ')') + '<br>' + cmp + '</div></div></div>';
+}
 
-  return '<div class="wt-card">'
-    + '<div class="wt-hd"><button type="button" class="wt-lbl wt-fold" onclick="ouCard(\'' + m.f + '\')">' + m.l + ' <span>▾</span></button><div class="wt-k">'
-    + '<span class="wt-kv">' + kv + '</span>' + (dlt === null ? "" : '<span class="wt-kd">' + fmtDelta(m, dlt) + '</span>')
-    + '<div class="wt-sub">Ø 7 Tage · Vorwoche ' + (old && old.n >= 3 ? fmtAvg(m, old.a) : "–") + '</div></div></div>'
-    + chart(m, vals, isT, end, start)
-    + '<div class="wt-leg"><span><i style="background:' + C_PT + '"></i>' + tag(m, true) + '</span>'
-    + '<span><i style="background:var(--surface);box-shadow:inset 0 0 0 1.5px ' + C_PT + '"></i>' + tag(m, false) + '</span>'
-    + '<span><i style="background:' + C_AVG + '"></i>Ø 7 Tage</span></div>'
-    + '<div class="ou-cmp">' + cmp + '</div>'
-    + '</div>';
+/* Frühindikator als letzte Zeile (frueh.js liefert Kurzwerte und Inhalt) */
+function fruehRow() {
+  if (!window.tlFrueh || !window.tlFrueh.sum) return "";
+  var sm = window.tlFrueh.sum(data.days);
+  if (!sm) return "";
+  var open = rowOpen("fr");
+  return '<div class="ou-r" id="ou-r-fr"><button type="button" class="ou-rb" onclick="ouRow(\'fr\')" aria-expanded="' + open + '">'
+    + '<div class="ou-rl"><div class="wt-lbl">Frühindikator</div><div class="ou-rs">Ø Nachtpuls ' + (sm.goal ? sm.goal.toLocaleString("de-DE") : "?") + ' kcal · ' + sm.n + (sm.n === 1 ? ' Nacht' : ' Nächte') + '</div></div>'
+    + '<div class="ou-rv">' + sm.kv + '</div>' + chevron(open) + '</button>'
+    + (open ? '<div class="ou-ro">' + window.tlFrueh.body(data.days) + '</div>' : '') + '</div>';
+}
+
+function listHtml(src, train) {
+  var today = localDate(new Date()), yday = addDays(today, -1);
+  /* letzte Nacht = jüngster Tag mit Nachtwerten (heute, sonst früher) */
+  var night = Object.keys(src).filter(function (k) { var x = src[k]; return num(x.sleepMin) || num(x.ready) || num(x.sscore); }).sort().pop();
+  if (!night) return "";
+  var zs = {};
+  if (window.tlAbw && window.tlAbw.zAt) { try { zs = window.tlAbw.zAt(data.days, OURA_START, night); } catch (e) { setTimeout(function () { throw e; }); } }
+  var rowsH = METR.map(function (m) { return rowHtml(m, src, train, m.f === "steps" ? yday : night, zs); }).join("");
+  var fr = "";
+  try { fr = fruehRow(); } catch (e) { setTimeout(function () { throw e; }); }   // Fehler → diag.js
+  return '<div class="wt-card ou-list"><div class="ou-lh"><div class="ou-lt">Letzte Nacht · ' + shortD(night) + '</div>'
+    + '<div class="wt-leg" style="margin:0"><span><i style="background:' + C_PT + '"></i>' + tag(METR[0], true) + '</span>'
+    + '<span><i style="background:var(--surface);box-shadow:inset 0 0 0 1.5px ' + C_PT + '"></i>' + tag(METR[0], false) + '</span>'
+    + '<span><i style="background:' + C_AVG + '"></i>Ø 7 Tage</span></div></div>'
+    + rowsH + fr + '</div>';
 }
 
 var COLS = [
@@ -333,19 +394,6 @@ var COLS = [
   { f: "rhr",      l: "Ruhepuls" },
   { f: "hrv",      l: "HRV" }
 ];
-
-/* Kopfzeile: letzte Nacht – Readiness und Schlaf-Score */
-function todayHtml(all) {
-  var r = all.filter(function (x) { return num(x.ready) || num(x.sscore); })[0];
-  if (!r) return "";
-  var box = "flex:1;padding:12px;border:1px solid var(--border);border-radius:12px;text-align:center";
-  function tile(lbl, v) {
-    return '<div style="' + box + '"><div style="font-size:24px;font-weight:800;font-variant-numeric:tabular-nums">' + (num(v) ? Math.round(v) : "–") + '</div>'
-         + '<div style="font-size:11px;color:var(--muted);letter-spacing:.04em">' + lbl + '</div></div>';
-  }
-  return '<div class="dhint" style="margin:0 0 6px">Letzte Nacht · ' + shortD(r.date) + '</div>'
-       + '<div style="display:flex;gap:10px">' + tile("READINESS", r.ready) + tile("SCHLAF-SCORE", r.sscore) + '</div>';
-}
 
 function tableHtml(all, train) {
   var rs = all.slice(0, DAYS), prev = all.slice(DAYS);
@@ -379,33 +427,28 @@ function tableHtml(all, train) {
 function render() {
   var box = document.getElementById("ou-cont");
   if (!box) return;
-  var h = '<div class="dsec" id="ou-sec"><button class="dsupbtn on" onclick="ouRefresh()">' + (busy ? "Lade …" : "Aktualisieren") + '</button>';
-  if (lastErr) h += '<div class="dhint" style="color:var(--bad)">' + esc(lastErr) + '</div>';
-
-  if (!data) {
-    h += '<div class="dhint">Noch nicht geladen.</div>';
-  } else if (!isLive()) {
-    h += '<div class="dhint"><strong>Sandbox</strong> – Testdaten von Oura, nur Vorschau, wird nicht gespeichert. Stand ' + esc(fmtTime(data.updated)) + '.</div>';
-  } else if (!liveDays()) {
-    h += '<div class="dhint"><strong>Live</strong> – wartet auf die erste Nacht mit dem Ring. Der Abruf läuft morgens gegen 6:40 Uhr.</div>';
-  } else {
-    h += '<div class="dhint">Live · Stand ' + esc(fmtTime(data.updated)) + (liveDays() < 14 ? ' · Basislinie im Aufbau (' + liveDays() + '/14 Tage)' : '') + '</div>';
-  }
+  /* 29.11.: statt des großen Knopfs eine Zeile „Stand … ↻“ */
+  var st;
+  if (!data) st = 'Noch nicht geladen.';
+  else if (!isLive()) st = '<strong>Sandbox</strong> – Testdaten, nur Vorschau · ' + esc(fmtTime(data.updated));
+  else if (!liveDays()) st = '<strong>Live</strong> – wartet auf die erste Nacht mit dem Ring (Abruf ca. 6:40 Uhr).';
+  else st = 'Live · Stand ' + esc(fmtTime(data.updated)) + (liveDays() < 14 ? ' · Basislinie ' + liveDays() + '/14' : '');
+  var h = '<div class="ou-top"><div class="ou-st">' + st + '</div>'
+        + '<button type="button" class="ou-ref" onclick="ouRefresh()" aria-label="Aktualisieren"' + (busy ? ' disabled' : '') + '>'
+        + (busy ? 'Lade …' : '<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.8h-2.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>') + '</button></div>';
+  if (lastErr) h += '<div class="dhint" style="color:var(--bad);margin:4px 20px 0">' + esc(lastErr) + '</div>';
 
   var show = data && (!isLive() || liveDays());
   var src, all, train;
   if (show) {
     src = source(); all = rows(CMP_DAYS, src); train = trainDays();
-    h += '<div style="margin-top:14px">' + todayHtml(all) + '</div>';
   }
-  h += '</div>';
 
   if (show) {
-    var cards = METR.map(function (m) { return cardHtml(m, src, train); }).join("");
+    var cards = listHtml(src, train);
     /* Abweichungsstreifen (abw.js, 27.11.): alle Werte auf einen Blick, ganz oben */
     if (isLive() && window.tlAbw) { try { cards = window.tlAbw.card(data.days, OURA_START) + cards; } catch (e) { setTimeout(function () { throw e; }); } }
-    /* Frühindikator (frueh.js, 26.11.): eigene Karte aus data.days (temp/hrAvg) */
-    if (isLive() && window.tlFrueh) { try { cards += window.tlFrueh.card(data.days); } catch (e) { setTimeout(function () { throw e; }); } }   // Fehler → diag.js
+    /* Frühindikator (frueh.js): seit 29.11. letzte Zeile der Liste (listHtml) */
     if (cards) {
       h += (window.tlWerte ? '<div class="wt-range">' + window.tlWerte.rangeRow() + '</div>' : "") + cards;
     }
@@ -422,13 +465,13 @@ function render() {
 }
 
 window.ouRefresh = function () { refresh(true); };
-/* Karte auf-/zuklappen, Zustand merken */
-window.ouCard = function (f) {
-  var m = METR.filter(function (x) { return x.f === f; })[0];
-  if (!m) return;
-  var s = ui(); s.ou = s.ou || {}; s.ou[f] = !isOpen(m);
-  lsSet("tlui-werte", JSON.stringify(s));
-  render();
+/* Zeile auf-/zuklappen, Zustand merken (29.11.) */
+window.ouRow = function (f) { setRow(f, !rowOpen(f)); render(); };
+/* Sprung aus dem Abweichungsstreifen (abw.js): Zeile öffnen und hinscrollen */
+window.ouJump = function (f) {
+  setRow(f, true); render();
+  var el = document.getElementById("ou-r-" + f);
+  if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
 };
 window.ouTab = function () {
   var s = ui(); s.ou = s.ou || {}; s.ou.tab = !s.ou.tab;
@@ -460,7 +503,24 @@ function init() {
 
   var css = document.createElement("style");
   css.textContent = ".ou-cmp { font-size:12px; color:var(--muted); line-height:1.5; margin-top:10px; padding-top:10px; border-top:1px solid var(--border); }\n"
-                  + ".ou-cmp b { color:var(--text); font-weight:700; }";
+                  + ".ou-cmp b { color:var(--text); font-weight:700; }\n"
+                  + ".ou-top { display:flex; align-items:center; gap:8px; margin:4px 20px 0; }\n"
+                  + ".ou-st { flex:1; font-size:12px; color:var(--muted); }\n"
+                  + ".ou-ref { min-width:44px; min-height:44px; border:none; background:transparent; color:var(--muted); font-family:var(--fb); font-size:12px; cursor:pointer; display:flex; align-items:center; justify-content:center; }\n"
+                  + ".ou-list { padding:0; overflow:hidden; }\n"
+                  + ".ou-lh { padding:14px 16px 10px; display:flex; flex-direction:column; gap:6px; }\n"
+                  + ".ou-lt { font-size:13px; font-weight:700; color:var(--text); }\n"
+                  + ".ou-r { border-top:1px solid var(--border); scroll-margin-top:12px; }\n"
+                  + ".ou-rb { display:flex; align-items:center; gap:12px; width:100%; min-height:60px; padding:10px 16px; border:none; background:transparent; text-align:left; font-family:var(--fb); color:var(--text); cursor:pointer; }\n"
+                  + ".ou-rl { flex:1; min-width:0; }\n"
+                  + ".ou-rs { font-size:12px; color:var(--muted); margin-top:3px; }\n"
+                  + ".ou-rs i { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:5px; vertical-align:1px; }\n"
+                  + ".ou-sp { width:64px; height:24px; flex:none; display:block; }\n"
+                  + ".ou-rv { min-width:64px; text-align:right; font-family:var(--fd); font-size:26px; line-height:1; color:var(--text); }\n"
+                  + ".ou-rv small { font-family:var(--fb); font-size:12px; font-weight:600; color:var(--muted); margin-left:3px; }\n"
+                  + ".ou-rc { color:var(--dim); width:10px; flex:none; }\n"
+                  + ".ou-ro { padding:0 16px 16px; }\n"
+                  + ".ou-ro .ou-cmp { margin-top:8px; }";
   document.head.appendChild(css);
 
   var wrap = document.createElement("div");

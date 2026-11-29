@@ -396,6 +396,20 @@ Zuletzt aktualisiert: 21.11.2026 (Nachtmodus, aus dem Finanz-Cockpit, in trainin
   statisch: keine neuen festen Farben) · regel-cockpit `app/index.html`
   (Abschnitt „Nachtmodus“), Test `tests/theme_test.py`
 
+### Kennzahlen als Zeilen statt Karten (29.11.)
+
+Viele gleich gebaute Graph-Karten untereinander werden lang und ohne
+Gewichtung. Stattdessen eine Liste: je Kennzahl eine Zeile mit dem
+aktuellen Wert groß, darunter Status (schlechter/normal/besser, aus
+derselben Regel wie die Übersicht darüber) und Ø, rechts ein Mini-Verlauf
+(SVG, 14 Tage, letzter Punkt betont). Antippen klappt den großen Graphen
+auf; Zustand je Zeile im UI-Key (nicht im Backup), Start: alles zu. Die
+Legende steht einmal oben in der Liste. Eine Übersicht darüber (hier der
+Abweichungsstreifen) springt per Antippen auf den Namen zur Zeile
+(öffnen + `scrollIntoView`). Aktualisieren als kleine Zeile „Stand … ↻“
+mit 44-px-Ziel statt großem Knopf. Commits auf Branch `tracker-zeilen`,
+`oura.js`, `abw.js`, `frueh.js`.
+
 ### Kontext-Chip im Kopf
 - Oben rechts zeigt ein Chip je Ansicht passende Infos (fällige Erhöhungen,
   Countdown, kcal). Jeder Chip reagiert auf Tap, damit die Bedienung
