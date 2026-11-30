@@ -103,7 +103,10 @@ function renderLog() {
         '<span class="lk-c">' + (auf ? "<i class=chev-d></i>" : "<i class=chev-r></i>") + '</span>' +
         (tagStudio ? '<span class="lk-s">' + stTag(tagStudio) + '</span>' : "") +
       '</button>' +
-      (auf ? '<div class="lk-list">' + es.map(function (e) { return zeile(e, tagStudio); }).join("") + '</div>' : "") +
+      (auf ? '<div class="lk-list">' + es.map(function (e) { return zeile(e, tagStudio); }).join("") +
+        /* 30.11.: Trainingsabschluss nachträglich (abschluss.js) */
+        (window.tlAbschluss ? '<button type="button" class="lk-ab" onclick="tlAbschluss.open(\'' + d + '\')">Zusammenfassung <i class=chev-r></i></button>' : "") +
+        '</div>' : "") +
     '</div>';
   }).join("");
   if (rest > 0) h += '<button type="button" class="lk-more" onclick="tlLogKarten.mehr()">Ältere laden · noch ' + rest + (rest === 1 ? " Trainingstag" : " Trainingstage") + '</button>';
