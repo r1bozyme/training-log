@@ -10,7 +10,10 @@
      auch nachträglich aufrufbar ist (logkarten.js ruft tlAbschluss).
    - Inhalt für einen Tag: Studio und Einheiten, vier Kacheln (Übungen,
      Sätze, Wdh, bewegte Tonnen = Σ kg × Wdh), Vergleich je Übung mit
-     ihrem letzten Mal im selben Studio (kg × Wdh, besser/gleich/neu),
+     ihrem letzten Mal im selben Studio (zuerst Gewicht, bei gleichem
+     Gewicht Summe der Wdh – Anzeige „+5 kg“ bzw. „+2 Wdh“; seit 30.11.
+     abends statt kg × Wdh, das eine Gewichtssteigerung als Rückschritt
+     zählte),
      ↑ wo die Summe der Wdh die Schwelle erreicht (pgInfo, progress.js)
      oder ↑ manuell gesetzt ist. Heute zusätzlich „Zu Hause ca. …“ aus
      Fahrzeit + Nachlauf der Heimkehr-Prognose (heimkehr.js) mit Teilen.
@@ -59,17 +62,22 @@ function auswerten(d) {
       if (x.uebung !== e.uebung || x.date >= d || studio(x) !== s) return;
       if (!prev || x.date > prev.date || (x.date === prev.date && (x.id || 0) > (prev.id || 0))) prev = x;
     });
-    var pv = prev ? (num(prev.gewicht) || 0) * summe(reps(prev)) : null, pct = null, art;
-    if (pv === null || pv === 0) { art = "neu"; neu++; }
+    /* Vergleich wie die Progression selbst: zuerst das Gewicht, bei
+       gleichem Gewicht die Summe der Wdh. Mehr Gewicht ist Fortschritt,
+       auch wenn dabei Wiederholungen fehlen (kg × Wdh hat das als
+       Rückschritt gewertet, 30.11.). */
+    var art, dkg = null, dwdh = null;
+    if (!prev) { art = "neu"; neu++; }
     else {
-      pct = (vol - pv) / pv * 100;
-      if (pct > 0.5) { art = "besser"; besser++; } else if (pct < -0.5) { art = "schlechter"; schlechter++; } else { art = "gleich"; gleich++; }
+      dkg = g - (num(prev.gewicht) || 0); dwdh = sum - summe(reps(prev));
+      var dv = Math.abs(dkg) > 0.01 ? dkg : dwdh;
+      if (dv > 0) { art = "besser"; besser++; } else if (dv < 0) { art = "schlechter"; schlechter++; } else { art = "gleich"; gleich++; }
     }
     var info = window.pgInfo ? window.pgInfo(e.uebung) : null;
     var sw = info && info.schwelle;
     var up = !!e.erhoehen || (sw && sum >= sw && r.length >= ((info.ex && info.ex.saetze) || r.length));
     if (up) hoch++;
-    return { n: e.uebung, g: g, r: r, pct: pct, art: art, up: up, prev: prev };
+    return { n: e.uebung, g: g, r: r, dkg: dkg, dwdh: dwdh, art: art, up: up, prev: prev };
   });
   return { d: d, studio: tagStudio, einh: einh, n: tag.length, saetze: saetze, wdh: wdh, t: kgw / 1000,
            besser: besser, gleich: gleich, schlechter: schlechter, neu: neu, hoch: hoch, zeilen: zeilen };
@@ -149,7 +157,10 @@ function html(A, uhr) {
   }
   h += '<div class="ab-list"><div class="ab-r h"><span>ÜBUNG</span><span>GG. LETZTES MAL</span><span style="text-align:center">↑</span></div>';
   A.zeilen.forEach(function (z) {
-    var p = z.art === "neu" ? "neu" : (z.pct > 0.5 ? "+" : z.pct < -0.5 ? "−" : "±") + (Math.abs(z.pct) < 0.5 ? "0" : de(Math.abs(Math.round(z.pct)))) + (Math.abs(z.pct) < 0.5 ? "" : " %");
+    var p;
+    if (z.art === "neu") p = "neu";
+    else if (Math.abs(z.dkg) > 0.01) p = (z.dkg > 0 ? "+" : "−") + de(Math.abs(z.dkg), 2).replace(/,?0+$/, "") + " kg";
+    else p = z.dwdh ? (z.dwdh > 0 ? "+" : "−") + Math.abs(z.dwdh) + " Wdh" : "±0";
     var titel = z.prev ? "Letztes Mal " + kopf(z.prev.date) + ": " + de(num(z.prev.gewicht) || 0, 2).replace(/,?0+$/, "") + " kg · " + reps(z.prev).join("/") : "";
     h += '<div class="ab-r"><div><div class="ab-n">' + esc(z.n) + '</div><div class="ab-m">' + (z.g ? String(z.g).replace(".", ",") + ' kg · ' : '') + z.r.join("/") + '</div></div>'
       + '<div class="ab-p ' + z.art + '" title="' + esc(titel) + '">' + p + '</div>'
