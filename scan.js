@@ -15,6 +15,9 @@
                zählt erst wieder, nachdem der Code 1 s aus dem Bild war.
                10.11.: Mehrere gleiche Packungen (5× Skyr) – einmal
                scannen, dann in der Liste mit + / − die Anzahl setzen.
+               02.12.: Unbekannte EAN wie unter Heute: anlegen (Formular
+               unter Heute › Produkte, danach +1 und zurück in den Vorrat)
+               oder verknüpfen (+1, Scan läuft weiter).
 
    Erkennung über die eingebaute BarcodeDetector-API (Chrome Android),
    ohne Bibliothek. Fehlt sie, bleibt die Eingabe per Hand.
@@ -183,7 +186,14 @@ function hit(code) {
 /* ─── Modus Vorrat ────────────────────────────────── */
 function vorratHit(code) {
   var pid = window.foodEanLookup ? window.foodEanLookup(code) : null;
-  if (!pid) { idle("EAN " + esc(code) + " ist noch keinem Produkt zugeordnet – einmal unter Heute › Produkte scannen und verknüpfen."); return; }
+  if (!pid) {
+    /* 02.12.: Unbekannte EAN auch hier anlegen oder verknüpfen (wie Heute) –
+       Scan pausiert, danach +1 im Vorrat. */
+    busy = true;
+    panel('<div class="sc-st">EAN ' + esc(code) + '</div><div class="sc-dim">Neu im Vorrat · Suche in Open Food Facts …</div>');
+    offLookup(code).then(function (r) { showResult(code, r); });
+    return;
+  }
   var n = window.vrScanPlus ? window.vrScanPlus(pid) : null;
   if (!n) { idle("Vorrat nicht bereit."); return; }
   log.push({ pid: pid, n: n });
@@ -311,19 +321,21 @@ function onClick(e) {
     idle(cnt ? "<strong>" + cnt + "× " + esc(nm) + "</strong>" : "Zurückgenommen: " + esc(nm));
   }
   else if (a === "new") {
-    var r = cur.r, code = cur.code; close(true);
+    var r = cur.r, code = cur.code, vm = mode === "vorrat"; close(vm && log.length ? false : true);
+    if (vm) window.showView("food");   // Formular liegt unter Ernährung › Heute › Produkte
     window.foodNewPrefill({
       ean: code, name: r.name || "", ml: !!r.ml,
-      kcal: r.kcal, kh: r.kh, f: r.f, p: r.p, off: !r.none && !r.err
+      kcal: r.kcal, kh: r.kh, f: r.f, p: r.p, off: !r.none && !r.err, vorrat: vm
     });
   }
   else if (a === "label") {
     /* Foto statt Open Food Facts: Werte gelten als vom Etikett (kein chk).
        Foto abgebrochen → Formular trotzdem öffnen, EAN geht nicht verloren. */
-    var r0 = cur.r, c0 = cur.code; close(true);
-    var base = { ean: c0, name: r0.name || "", ml: !!r0.ml, kcal: r0.kcal, kh: r0.kh, f: r0.f, p: r0.p, off: !r0.none && !r0.err };
+    var r0 = cur.r, c0 = cur.code, vm0 = mode === "vorrat"; close(vm0 && log.length ? false : true);
+    if (vm0) window.showView("food");
+    var base = { ean: c0, name: r0.name || "", ml: !!r0.ml, kcal: r0.kcal, kh: r0.kh, f: r0.f, p: r0.p, off: !r0.none && !r0.err, vorrat: vm0 };
     window.tlLabel.read().then(function (x) {
-      if (x) window.foodNewPrefill({ ean: c0, name: x.name || base.name, ml: x.ml, kcal: x.kcal, kh: x.kh, f: x.f, p: x.p, off: false });
+      if (x) window.foodNewPrefill({ ean: c0, name: x.name || base.name, ml: x.ml, kcal: x.kcal, kh: x.kh, f: x.f, p: x.p, off: false, vorrat: vm0 });
       else window.foodNewPrefill(base);
     });
   }
@@ -341,7 +353,17 @@ function onClick(e) {
   else if (a === "linkok") {
     var pid = document.getElementById("sc-sel").value;
     if (!pid) { flash("Bitte ein Produkt wählen"); return; }
-    var code2 = cur.code; close(true);
+    var code2 = cur.code;
+    if (mode === "vorrat") {
+      /* 02.12.: verknüpfen, +1 buchen, weiter scannen */
+      window.foodEanLink(code2, pid);
+      var nv = window.vrScanPlus ? window.vrScanPlus(pid) : null;
+      busy = false; cur = null;
+      if (nv) { log.push({ pid: pid, n: nv }); idle("<strong>+1 " + esc(nv) + "</strong>" + '<div class="sc-dim">Verknüpft – beim nächsten Mal wird direkt gebucht.</div>'); }
+      else idle("Verknüpft – Vorrat nicht bereit.");
+      return;
+    }
+    close(true);
     window.foodEanLink(code2, pid);
     window.foodScanShow(pid);
   }

@@ -716,8 +716,14 @@ window.foodNewSave = function () {
   if (fPre && fPre.off && ["kcal","kh","f","p"].every(function (k) { return fPre[k] !== null && p[k] === fPre[k]; })) { p.chk = 1; p.src = "off"; }
   var a = ownProducts(); a.push(p); saveOwn(a);
   if (fPre && fPre.ean) { var c0 = cfg(); c0.ean[fPre.ean] = p.id; saveCfg(c0); }
+  var ausVorrat = !!(fPre && fPre.vorrat);   // 02.12.: Neuanlage aus dem Vorrat-Scanner
   fNewOpen = false; fPre = null; fSearch = name;
   buildFood();
+  if (ausVorrat && window.vrScanPlus && window.vrScanPlus(p.id)) {
+    window.showView("vorrat");
+    showFlash("Angelegt · +1 im Vorrat ✓");
+    return;
+  }
   showFlash("Gespeichert unter „" + cat + "“ ✓");
 };
 
