@@ -373,6 +373,16 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.5; cursor: po
 .wset-sub { font-size: 11px; color: var(--muted); line-height: 1.45; margin-bottom: 12px; }
 .wset-btn { flex: 1; padding: 12px; border-radius: 10px; border: 2px solid var(--border); background: transparent; font-family: var(--fb); font-weight: 700; font-size: 13px; color: var(--muted); cursor: pointer; transition: border-color .15s, color .15s; }
 .wset-btn.prim { background: var(--neutral); border-color: var(--neutral); color: var(--on-neutral); }
+/* 02.12. Konsistenz-Check: Tippflächen ≥ 44 px, ohne die Optik zu ändern –
+   eine unsichtbare Fläche um kleine Knöpfe und Links (GUIdance/WCAG 2.5.8). */
+.dbtn, .fx, .vr-b, .wt-range button, .dausb, .frow .fbtn, .kx-chip, .ib-b, .wt-more, .wt-ed,
+.fp-abend, .dtj, .fhint a, .dhint a, #sz-next, #sync-cfg, #sync-res, .lk-hd, .wt-mplus { position: relative; }
+.dbtn::before, .fx::before, .vr-b::before, .wt-range button::before, .dausb::before, .frow .fbtn::before,
+.kx-chip::before, .ib-b::before, .wt-more::before, .wt-ed::before, .fp-abend::before, .dtj::before,
+.fhint a::before, .dhint a::before, #sz-next::before, #sync-cfg::before, #sync-res::before, .lk-hd::before, .wt-mplus::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
 </style>
 <script>
 /* ─── Nachtmodus (21.11.2026, Muster aus dem Finanz-Cockpit, regel-cockpit 0ccf931) ───
