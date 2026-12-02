@@ -523,7 +523,7 @@ var CSS = [
   ".ib-k { font-size:14px; font-weight:700; color:var(--text); }",
   ".ib-x { font-size:13px; color:var(--muted); line-height:1.5; margin-top:2px; }",
   ".ib-x2 { font-size:12px; color:var(--muted); margin-top:4px; }",
-  ".ib-c { display:inline-block; font-size:12px; font-weight:600; padding:3px 8px; border-radius:6px; margin:4px 4px 0 0; background:var(--fill-2); color:var(--text); font-variant-numeric:tabular-nums; }",
+  ".ib-c { display:inline-block; font-size:12px; font-weight:600; padding:3px 8px; border-radius:8px; margin:4px 4px 0 0; background:var(--fill-2); color:var(--text); font-variant-numeric:tabular-nums; }",
   ".ib-c.ib-ok { background:var(--go-bg); color:var(--go); }",
   ".ib-c.ib-nein { background:var(--err-bg); color:var(--err); }",
   ".ib-c.ib-fehlt { background:var(--warn-bg); color:var(--warn-tx-3); }",

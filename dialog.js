@@ -38,12 +38,12 @@ var CSS = `
 .ask-f label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 1.5px;
   text-transform: uppercase; margin-bottom: 6px; }
 .ask-row { display: flex; align-items: center; gap: 8px; }
-.ask-in { flex: 1; min-width: 0; padding: 13px 14px; border-radius: 10px; border: 2px solid var(--border);
+.ask-in { flex: 1; min-width: 0; padding: 13px 14px; border-radius: 8px; border: 2px solid var(--border);
   background: var(--bg); font-family: var(--fb); font-size: 16px; font-weight: 600; color: var(--text); outline: none; }
 .ask-in:focus { border-color: var(--text); background: var(--surface); }
 .ask-in.bad { border-color: var(--legs); }
 .ask-su { font-size: 13px; font-weight: 600; color: var(--muted); flex-shrink: 0; min-width: 28px; }
-.ask-st { width: 46px; height: 46px; flex-shrink: 0; border-radius: 10px; border: 2px solid var(--border);
+.ask-st { width: 46px; height: 46px; flex-shrink: 0; border-radius: 8px; border: 2px solid var(--border);
   background: var(--surface); font-size: 22px; font-weight: 600; color: var(--text); cursor: pointer; line-height: 1; }
 .ask-st:active { background: var(--bg); }
 .ask-bs { display: flex; gap: 10px; margin-top: 20px; }

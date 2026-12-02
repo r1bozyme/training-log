@@ -586,7 +586,7 @@ window.buildDaily = function () {
 
 // ─── CSS ───────────────────────────────────────
 const CSS = `
-.dtodo { margin: 8px 20px 0; padding: 12px 16px; border-radius: 11px; border: 1.5px solid var(--text); background: var(--surface); cursor: pointer; }
+.dtodo { margin: 8px 20px 0; padding: 12px 16px; border-radius: 12px; border: 1.5px solid var(--text); background: var(--surface); cursor: pointer; }
 .dtodo.done { border-color: var(--border); border-style: dashed; cursor: default; }
 .dtodo.past { border-color: var(--blue); cursor: default; }
 .dtrow { display: flex; align-items: center; gap: 10px; min-height: 22px; }
@@ -603,19 +603,19 @@ const CSS = `
 .dausb.on { border-color: var(--text); color: var(--text); font-weight: 700; }
 .dtsup { display: flex; justify-content: flex-end; margin-top: 4px; }
 .dsupok { border: none; background: transparent; padding: 4px 0; font-family: var(--fb); font-weight: 700; font-size: 12px; color: var(--go); cursor: pointer; }
-.dtback { padding: 6px 12px; border-radius: 14px; border: 1.5px solid var(--border); background: transparent; font-family: var(--fb); font-weight: 700; font-size: 12px; color: var(--text); cursor: pointer; flex-shrink: 0; }
+.dtback { padding: 6px 12px; border-radius: 12px; border: 1.5px solid var(--border); background: transparent; font-family: var(--fb); font-weight: 700; font-size: 12px; color: var(--text); cursor: pointer; flex-shrink: 0; }
 .wt-wrap.dflash { animation: none; }
 .wt-wrap.dflash > * { animation: dflash 1.5s ease-out; }
 .dsec { margin: 12px 20px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
 .dsub { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 10px; }
 .dstates { display: flex; gap: 8px; }
-.dsbtn { flex: 1; padding: 12px 0; border-radius: 10px; border: 2px solid var(--border); background: transparent; font-family: var(--fb); font-weight: 700; font-size: 12px; color: var(--muted); cursor: pointer; transition: all .15s; }
+.dsbtn { flex: 1; padding: 12px 0; border-radius: 8px; border: 2px solid var(--border); background: transparent; font-family: var(--fb); font-weight: 700; font-size: 12px; color: var(--muted); cursor: pointer; transition: all .15s; }
 .dsbtn.on-under { border-color: var(--amb); color: var(--amb-tx); background: var(--amb-bg); }
 .dsbtn.on-hit   { border-color: var(--go-dot); color: var(--go); background: var(--go-bg); }
 .dsbtn.on-over  { border-color: var(--bad-2); color: var(--bad); background: var(--bad-bg); }
 .drow2 { display: flex; gap: 8px; }
 .drow2 input { flex: 1; margin-bottom: 0; }
-.dsave { padding: 14px 22px; border-radius: 10px; border: none; background: var(--text); color: var(--on-neutral); font-family: var(--fb); font-weight: 700; font-size: 13px; cursor: pointer; flex-shrink: 0; }
+.dsave { padding: 14px 22px; border-radius: 8px; border: none; background: var(--text); color: var(--on-neutral); font-family: var(--fb); font-weight: 700; font-size: 13px; cursor: pointer; flex-shrink: 0; }
 .dkpi { display: flex; gap: 8px; margin-top: 12px; }
 .dkc { flex: 1; text-align: center; padding: 10px 4px; background: var(--bg); border-radius: 8px; }
 .dkn { font-family: var(--fd); font-size: 26px; line-height: 1; color: var(--text); }
@@ -628,7 +628,7 @@ const CSS = `
 .dhside:first-of-type { margin-top: 0; }
 .dkl { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: 1px; margin-top: 4px; text-transform: uppercase; }
 .ddots { display: flex; gap: 4px; margin-top: 12px; flex-wrap: wrap; }
-.ddot { width: 20px; height: 20px; border-radius: 5px; background: var(--bg); border: 1px solid var(--border); }
+.ddot { width: 20px; height: 20px; border-radius: 4px; background: var(--bg); border: 1px solid var(--border); }
 .ddot.under { background: var(--amb); border-color: var(--amb); }
 .ddot.hit   { background: var(--go-dot); border-color: var(--go-dot); }
 .ddot.over  { background: var(--bad-2); border-color: var(--bad-2); }
@@ -636,7 +636,7 @@ const CSS = `
 .ddot.trip  { box-shadow: 0 0 0 2px var(--blue); }
 .dleg { font-size: 11px; color: var(--muted); margin-top: 6px; }
 .destbtn.trip.on { border-color: var(--blue); color: var(--blue); background: var(--blue-bg); }
-.destbtn { display: block; width: 100%; margin-top: 8px; padding: 9px 0; border-radius: 10px; border: 1.5px dashed var(--border); background: transparent; font-family: var(--fb); font-weight: 600; font-size: 12px; color: var(--muted); cursor: pointer; transition: all .15s; }
+.destbtn { display: block; width: 100%; margin-top: 8px; padding: 9px 0; border-radius: 8px; border: 1.5px dashed var(--border); background: transparent; font-family: var(--fb); font-weight: 600; font-size: 12px; color: var(--muted); cursor: pointer; transition: all .15s; }
 .destbtn.on { border-style: solid; border-color: var(--text); color: var(--text); background: var(--bg); }
 .dhint { font-size: 12px; color: var(--muted); line-height: 1.6; margin-top: 12px; }
 .dhint strong { color: var(--text); font-weight: 700; }
@@ -647,7 +647,7 @@ const CSS = `
 .dsrow-t { font-size: 12px; color: var(--muted); font-weight: 600; flex-shrink: 0; font-variant-numeric: tabular-nums; }
 .dsrow-t.dim { color: var(--muted); font-weight: 500; font-size: 11px; }
 .drscale { display: flex; gap: 3px; }
-.drbtn { flex: 1; padding: 11px 0; border-radius: 7px; border: 1.5px solid var(--border); background: transparent; font-family: var(--fb); font-weight: 700; font-size: 12px; color: var(--muted); cursor: pointer; transition: all .12s; min-width: 0; }
+.drbtn { flex: 1; padding: 11px 0; border-radius: 8px; border: 1.5px solid var(--border); background: transparent; font-family: var(--fb); font-weight: 700; font-size: 12px; color: var(--muted); cursor: pointer; transition: all .12s; min-width: 0; }
 .drbtn.on { border-color: var(--text); background: var(--text); color: var(--on-neutral); }
 .drends { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 6px; }
 .dmin { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
@@ -659,7 +659,7 @@ const CSS = `
 .ddate { display: flex; align-items: center; gap: 12px; margin: 0 20px 12px; }
 .ddate label { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; flex-shrink: 0; }
 .ddate input { flex: 1; margin-bottom: 0; }
-.dsupbtn { display: block; width: 100%; padding: 14px 0; border-radius: 10px; border: 2px solid var(--border); background: transparent; font-family: var(--fb); font-weight: 700; font-size: 13px; color: var(--muted); cursor: pointer; transition: all .15s; }
+.dsupbtn { display: block; width: 100%; padding: 14px 0; border-radius: 8px; border: 2px solid var(--border); background: transparent; font-family: var(--fb); font-weight: 700; font-size: 13px; color: var(--muted); cursor: pointer; transition: all .15s; }
 .dsupbtn.on { border-color: var(--go-dot); color: var(--go); background: var(--go-bg); }
 .dsupbtn span { font-weight: 600; font-size: 11px; opacity: .8; margin-left: 4px; }
 .dflash { animation: dflash 1.5s ease-out; border-radius: 12px; }

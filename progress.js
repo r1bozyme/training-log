@@ -777,7 +777,7 @@ function pauseVon(name, typ) {
 
 // ─── INIT ────────────────────────────────────────
 const CSS = `
-.pgb { border-radius: 10px; padding: 11px 14px; margin-bottom: 12px; border: 1px solid var(--border); background: var(--surface); }
+.pgb { border-radius: 8px; padding: 11px 14px; margin-bottom: 12px; border: 1px solid var(--border); background: var(--surface); }
 .pgb.hit  { border-color: var(--go-bd); background: var(--go-bg); }
 .pgb.warn { border-color: var(--warn-bd); background: var(--warn-bg); }
 .pgb.lock { border-style: dashed; }
@@ -793,7 +793,7 @@ const CSS = `
 .pgb.hit .pgb-bar i { background: var(--go); }
 .pgb-h { font-size: 12px; color: var(--muted); line-height: 1.55; margin-top: 8px; }
 .pgb-h strong { color: var(--text); font-weight: 700; }
-.pgo { margin: 16px 20px 0; padding: 14px; background: var(--go-bg); border: 1px solid var(--go-bd); border-radius: 10px; }
+.pgo { margin: 16px 20px 0; padding: 14px; background: var(--go-bg); border: 1px solid var(--go-bd); border-radius: 8px; }
 .pgo-h { font-family: var(--fd); font-size: 16px; letter-spacing: 2px; color: var(--go); margin-bottom: 10px; }
 .pgo-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--go-line); }
 .pgo-row:last-of-type { border-bottom: none; }
@@ -810,7 +810,7 @@ const CSS = `
 .pgh-sel { display: flex; gap: 8px; align-items: center; margin: 10px 20px 0; }
 .pgh-sel select { flex: 1; margin-bottom: 0 !important; font-size: 13px !important; padding: 11px 12px !important; }
 .pgh-x { flex: 0 0 40px; height: 40px; border-radius: 8px; border: 1.5px solid var(--border); background: transparent; font-size: 16px; color: var(--muted); cursor: pointer; }
-.pgh { margin: 14px 20px 0; padding: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.pgh { margin: 14px 20px 0; padding: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
 .pgh-h { font-family: var(--fd); font-size: 16px; letter-spacing: 1.5px; color: var(--text); }
 .pgh-m { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
 .pgh-svg { width: 100%; height: auto; margin-top: 10px; display: block; }
@@ -820,7 +820,7 @@ const CSS = `
 .pgh-svg text { font-size: 11px; fill: var(--muted); font-family: var(--fb); }
 .pgh-list { margin-top: 10px; }
 .pgh-ch { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.pgh-c { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 14px; border: 1.5px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; }
+.pgh-c { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 12px; border: 1.5px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; }
 .pgh-c.on { border-color: var(--stf, var(--text)); color: var(--stf, var(--text)); }
 .pgh-row { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
 .pgh-d { flex: 0 0 44px; font-size: 12px; font-weight: 700; color: var(--muted); padding-top: 2px; }

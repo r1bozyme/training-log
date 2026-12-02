@@ -196,7 +196,7 @@ function prognose() {
 /* ─── Anzeige ──────────────────────────────────────── */
 var CSS = `
 .hk { display: none; margin: 0 0 18px; border: 2px solid var(--blue-bd); background: var(--blue-bg);
-  border-radius: 14px; padding: 12px 14px; }
+  border-radius: 12px; padding: 12px 14px; }
 .hk.show { display: block; }
 .hk-top { display: flex; align-items: center; gap: 10px; }
 .hk-main { flex: 1; min-width: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -205,7 +205,7 @@ var CSS = `
 .hk-zeit small { font-family: var(--fb); font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--muted); margin-left: 6px; }
 .hk-sub { font-size: 12px; color: var(--muted); line-height: 1.4; }
 .hk-b { flex-shrink: 0; border: 2px solid var(--blue-bd); background: var(--surface); color: var(--blue);
-  border-radius: 10px; padding: 9px 12px; font-family: var(--fb); font-size: 14px; font-weight: 700; cursor: pointer; }
+  border-radius: 8px; padding: 9px 12px; font-family: var(--fb); font-size: 14px; font-weight: 700; cursor: pointer; }
 .hk-b:active { background: var(--bg); }
 .hk-ed { padding: 9px 10px; color: var(--muted); border-color: var(--border); font-weight: 600; }
 .hk-det { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--blue-bd);

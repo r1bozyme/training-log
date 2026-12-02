@@ -302,6 +302,18 @@ Zuletzt aktualisiert: 21.11.2026 (Nachtmodus, aus dem Finanz-Cockpit, in trainin
 
 ## Oberfläche
 
+### Konsistenz-Check nach GUIdance/WCAG 2.2 (02.12.)
+- Automatisch über alle Ansichten, hell und dunkel, mit echten Daten
+  (Playwright): Textkontrast je Element gegen den tatsächlichen Hintergrund
+  (Alpha aufgelöst), Feldränder 3:1, Tippflächen, Radien, Schriftgrößen.
+- Ergebnis hier: Nebentext-Grau ≥ 4,5:1 (#6E6E6E), Symbol-Grau ≥ 3:1,
+  eigene Variable `--field-bd` für Eingabefelder (Kartenränder bleiben dezent).
+- Tippflächen ohne Optikänderung: `::before` mit
+  `width/height: max(100%, 44px)`, zentriert per `translate(-50%,-50%)`,
+  Element `position: relative`. Bei Nachbarn gewinnt der spätere – reicht.
+- Stufen: Schrift 11 (nur Legenden) · 12 · 13 · 14 · 16 · 22 · 26 · 36,
+  große Kennzahlen 40+; Radien 4 · 8 · 12 · 16 · rund (Karten 12, innen 8).
+
 ### Eigene Dialoge statt confirm/prompt/alert
 - Bottom-Sheet mit Promises: `tlAsk.confirm`, `.alert`, `.form`, `.typed`
   (Bestätigen erst nach Eintippen eines Worts). Android-Zurück schließt den

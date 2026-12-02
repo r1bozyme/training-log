@@ -179,8 +179,8 @@ var CSS = [
   ".abd-s div.warn { color:var(--bad); }",
   ".abd-s span { display:block; font-size:11px; font-weight:600; color:var(--muted); }",
   ".abd-v { font-size:12px; color:var(--muted); margin-top:6px; }",
-  ".abd-go { display:block; width:100%; min-height:44px; margin-top:10px; border:none; border-radius:10px; background:var(--neutral); color:var(--on-neutral); font-family:var(--fb); font-size:14px; font-weight:700; cursor:pointer; }",
-  ".abd-x { display:block; width:100%; min-height:44px; margin-top:14px; border:1.5px solid var(--border); border-radius:10px; background:transparent; color:var(--text-2); font-family:var(--fb); font-size:14px; font-weight:700; cursor:pointer; }",
+  ".abd-go { display:block; width:100%; min-height:44px; margin-top:10px; border:none; border-radius:8px; background:var(--neutral); color:var(--on-neutral); font-family:var(--fb); font-size:14px; font-weight:700; cursor:pointer; }",
+  ".abd-x { display:block; width:100%; min-height:44px; margin-top:14px; border:1.5px solid var(--border); border-radius:8px; background:transparent; color:var(--text-2); font-family:var(--fb); font-size:14px; font-weight:700; cursor:pointer; }",
   ".fp-abend { display:inline-flex; align-items:center; min-height:36px; margin-top:6px; padding:0 12px; border:1.5px solid var(--border); border-radius:18px; background:transparent; color:var(--text); font-family:var(--fb); font-size:13px; font-weight:700; cursor:pointer; }"
 ].join("\n");
 
