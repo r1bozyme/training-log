@@ -154,7 +154,8 @@ function render() {
       : '<div class="wt-mini" onclick="ebFold()"><div class="wt-lbl">Geschätzte Erhaltung</div><div class="wt-mv">' + kv + '</div><span><i class=chev-r></i></span></div>';
     return;
   }
-  box.innerHTML = '<div class="wt-card"><div class="wt-hd"><button type="button" class="wt-lbl wt-fold" onclick="ebFold()">Geschätzte Erhaltung <span><i class=chev-d></i></span></button></div>' + h + '</div>';
+  /* 02.12.: ganze Kopfzeile klappt zu, Pfeil rechts (wie die übrigen Werte-Karten) */
+  box.innerHTML = '<div class="wt-card"><div class="wt-hd wt-fhd" role="button" tabindex="0" aria-expanded="true" onclick="ebFold()"><div class="wt-lbl">Geschätzte Erhaltung</div></div>' + h + '</div>';
 }
 
 function ui() { try { return JSON.parse(localStorage.getItem("tlui-werte")) || {}; } catch (e) { return {}; } }

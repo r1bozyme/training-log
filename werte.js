@@ -57,9 +57,11 @@ function setShown(k, v) {
 function show(k) { setShown(k, true); rebuild(); }
 function hide(k) { setShown(k, false); sess.edit[k] = false; rebuild(); }
 function resetShown() { sess.show = {}; }   // nur die sitzungsweisen Schlüssel
-/* Aus einer Zeile aufgeklappte Karte: Titel antippen klappt sie wieder zu */
+/* Aus einer Zeile aufgeklappte Karte: die ganze Kopfzeile klappt sie wieder
+   zu, mit Pfeil rechts wie in Körper › Tracker (02.12.: vorher nur der Titel
+   links – mit dem rechten Daumen schlecht erreichbar) */
 function foldable(html, k) {
-  return html.replace(/<div class="wt-lbl">([^<]*)<\/div>/, '<button type="button" class="wt-lbl wt-fold" onclick="tlWerte.hide(\'' + k + '\')">$1 <span><i class=chev-u></i></span></button>');
+  return html.replace('<div class="wt-hd">', '<div class="wt-hd wt-fhd" role="button" tabindex="0" aria-expanded="true" onclick="tlWerte.hide(\'' + k + '\')" onkeydown="if(event.key===\'Enter\')this.click()">');
 }
 function showEdit(k) { setShown(k, true); sess.edit[k] = true; rebuild(); }
 
@@ -243,6 +245,8 @@ var CSS = [
   ".wt-rv { min-width:56px; text-align:right; font-family:var(--fd); font-size:26px; line-height:1; color:var(--text); white-space:nowrap; }",
   ".wt-rv small { font-family:var(--fb); font-size:12px; font-weight:600; color:var(--muted); margin-left:3px; }",
   ".wt-rc { color:var(--dim); width:10px; flex:none; }",
+  ".wt-fhd { position:relative; cursor:pointer; padding:12px 26px 12px 0; margin:-12px 0 -12px; min-height:44px; }",
+  ".wt-fhd::after { content:''; position:absolute; right:4px; top:50%; width:7px; height:7px; border-right:2px solid var(--dim); border-bottom:2px solid var(--dim); transform:translateY(-75%) rotate(45deg); }",
   ".wt-row .wt-mplus { margin:0; }",
   ".wt-kdots { display:grid; grid-template-columns:repeat(7, 7px); gap:2px; flex:none; }",
   ".wt-kdots i { width:7px; height:7px; border-radius:2px; background:var(--fill-3); }",
