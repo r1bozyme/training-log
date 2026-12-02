@@ -202,7 +202,8 @@ function knopf() {
     b = document.createElement("button");
     b.type = "button"; b.id = "ab-end";
     b.addEventListener("click", function () { open(); });
-    sb.parentNode.insertBefore(b, sb);
+    var anker = $("sz-dock") || sb;   // 02.12.: SPEICHERN sitzt im Dock (saetze.js)
+    anker.parentNode.insertBefore(b, anker);
   }
   var d = ($("f-date") && $("f-date").value) || heute();
   var n = eintraege().filter(function (e) { return e.date === d; }).length;

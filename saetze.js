@@ -21,11 +21,13 @@
      die folgenden offenen Sätze den Wert; beim Speichern kommt ein
      Vermerk wie „S3–S4: 90 kg“ in die Notiz. Export, Progression und
      Kraftindex bleiben unverändert (Summe zählt diese Sätze voll mit).
-   - PAUSE: Timer steht direkt unter den Sätzen, klebt beim Laufen oben,
+   - PAUSE: Timer steht direkt unter den Sätzen (klebt seit 02.12. nicht mehr),
      Knopf +30 (pgTimerPlus). Der Tempo-Coach (tempo.js) zieht mit.
    - NOTIZ / ↑ ERHÖHEN: kleine Knöpfe statt Feld und Schalter; die Notiz
      erscheint, sobald sie Text hat oder angetippt wird.
    - SPEICHERN klebt unten über der Leiste und zeigt „2 / 4 Sätze“.
+     02.12.: Dock – läuft die Pause, steht sie kompakt links neben
+     SPEICHERN (Zeit + ■ Stopp, +30); die Karte klebt nicht mehr oben.
 
    Haken sind nur Anzeige (nicht gespeichert); sie gehen beim Wechsel der
    Übung, nach dem Speichern und beim Abbrechen zurück. Beim Bearbeiten
@@ -86,12 +88,18 @@ var CSS = [
   ".sz-bar i { display:block; height:100%; background:var(--go); }",
   ".sz-hin { padding:0 12px 6px; font-size:11.5px; color:var(--muted); }",
   "#timer-wrap { padding:10px 14px; }",
-  "#timer-wrap.running { position:sticky; top:8px; z-index:5; box-shadow:0 4px 14px var(--nav-sh); }",
   ".sz-plus { min-width:44px; min-height:44px; margin-right:8px; border:none; border-radius:10px; background:var(--fill-1); color:var(--text); font-family:var(--fb); font-size:13px; font-weight:700; cursor:pointer; }",
   ".sz-acts { display:flex; gap:8px; margin-bottom:12px; }",
   ".sz-act { flex:1; min-height:44px; border-radius:12px; border:1.5px dashed var(--border); background:transparent; color:var(--text-2); font-family:var(--fb); font-size:13px; font-weight:600; cursor:pointer; }",
   ".sz-act.on { border-style:solid; border-color:var(--go-bd); background:var(--go-bg); color:var(--go); }",
-  "#save-btn { position:sticky; bottom:calc(86px + var(--sb)); z-index:4; }",
+  ".sz-dock { position:sticky; bottom:calc(86px + var(--sb)); z-index:4; display:flex; gap:8px; align-items:stretch; margin-bottom:8px; }",
+  ".sz-dock #save-btn { flex:1; min-width:0; margin:0; white-space:nowrap; }",
+  ".sz-dock.an #save-btn { letter-spacing:2px; padding-left:8px; padding-right:8px; }",
+  ".sz-dock.an #save-btn::after { content:none; }",
+  ".sz-mini { display:flex; align-items:center; gap:8px; padding:0 14px; min-height:44px; border:2px solid var(--neutral); border-radius:12px; background:var(--surface); color:var(--text); font-family:var(--fd); font-size:24px; letter-spacing:1px; cursor:pointer; }",
+  ".sz-mini i { font-style:normal; font-size:14px; color:var(--alarm); }",
+  ".sz-d30 { min-width:48px; border:none; border-radius:12px; background:var(--fill-1); color:var(--text); font-family:var(--fb); font-size:13px; font-weight:700; cursor:pointer; }",
+  ".sz-mini[hidden], .sz-d30[hidden] { display:none; }",
   "#save-btn[data-n]::after { content:attr(data-n); font-family:var(--fb); font-size:13px; letter-spacing:0; margin-left:10px; color:var(--on-neutral-2); }"
 ].join("\n");
 
@@ -159,6 +167,23 @@ function build() {
     if (btn) btn.parentNode.insertBefore(plus, btn);
     var tc = $("tc-box");
     if (tc) tw.parentNode.insertBefore(tc, tw.nextSibling);
+  }
+
+  /* Dock (02.12.): SPEICHERN klebt unten; läuft die Pause, steht sie
+     kompakt links daneben (Zeit + ■ = Stopp, +30). Die Timer-Karte unter
+     den Sätzen bleibt, klebt aber nicht mehr oben (verdeckte Knöpfe). */
+  var sb0 = $("save-btn");
+  if (sb0) {
+    var dock = document.createElement("div");
+    dock.className = "sz-dock"; dock.id = "sz-dock";
+    dock.innerHTML = '<button type="button" class="sz-mini" id="sz-mini" hidden aria-label="Pause läuft – antippen stoppt"></button>'
+      + '<button type="button" class="sz-d30" id="sz-d30" hidden aria-label="Pause 30 Sekunden länger">+30</button>';
+    sb0.parentNode.insertBefore(dock, sb0);
+    dock.appendChild(sb0);
+    $("sz-mini").addEventListener("click", function () { if (typeof toggleTimer === "function") toggleTimer(); });
+    $("sz-d30").addEventListener("click", function () { if (window.pgTimerPlus) window.pgTimerPlus(30); });
+    if (tw && window.MutationObserver) new MutationObserver(dockSync).observe(tw, { attributes: true, childList: true, subtree: true, characterData: true });
+    dockSync();
   }
 
   /* Notiz und ↑ als kleine Knöpfe */
@@ -268,6 +293,20 @@ function render() {
   if (sb) sb.setAttribute("data-n", "· " + nOk + " / " + N + " Sätze");
   notizZeigen(false);
   acts_();
+}
+
+/* Dock: Mini-Timer spiegelt #timer-wrap (Klasse running, #timer-disp) */
+function dockSync() {
+  var tw = $("timer-wrap"), mini = $("sz-mini"), d30 = $("sz-d30");
+  if (!mini) return;
+  var an = !!(tw && tw.classList.contains("running"));
+  mini.hidden = !an; if (d30) d30.hidden = !an;
+  if ($("sz-dock")) $("sz-dock").classList.toggle("an", an);   // Satzzähler weicht der Zeit
+  if (an) {
+    var t = ($("timer-disp") && $("timer-disp").textContent) || "";
+    var h = esc(t) + "<i>■</i>";
+    if (mini.innerHTML !== h) mini.innerHTML = h;
+  }
 }
 
 /* Vermerk „S3–S4: 90 kg“ für Sätze mit abweichendem Gewicht */
