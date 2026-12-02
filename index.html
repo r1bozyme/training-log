@@ -17,10 +17,11 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 :root {
   --bg: #F5F5F3; --surface: #FFFFFF; --border: #E8E8E8;
-  --text: #1A1A1A; --muted: #999; --dim: #CCCCCC;
-  --push: #6B7A00; --push-bg: #F4F8CC; --push-bd: #BFCC00;
-  --pull: #0077AA; --pull-bg: #E0F2FF; --pull-bd: #80C8EE;
-  --legs: #C04015; --legs-bg: #FFE8E0; --legs-bd: #FF9977;
+  --text: #1A1A1A; --muted: #6E6E6E; --dim: #8C8C8C;   /* 02.12. Konsistenz-Check: ≥ 4,5:1 bzw. ≥ 3:1 (vorher #999 / #CCC) */
+  --field-bd: #8F8F8F;   /* Ränder von Eingabefeldern ≥ 3:1 (Kartenränder bleiben --border) */
+  --push: #5E6B00; --push-bg: #F4F8CC; --push-bd: #BFCC00;
+  --pull: #006B99; --pull-bg: #E0F2FF; --pull-bd: #80C8EE;
+  --legs: #B03A13; --legs-bg: #FFE8E0; --legs-bd: #FF9977;
   --neutral: #1A1A1A; --go: #2A7A2A; --go-bg: #E8F4E8;
   /* Seit 21.11.2026 stehen alle Farben hier (Vorbereitung Nachtmodus). Module nutzen nur var(--…),
      keine festen Werte und keine Fallbacks. Bewusst fest: Scanner-Overlay (immer dunkel), App-Icon,
@@ -52,13 +53,13 @@
   /* Grün */
   --go-bd: #B8DCB8;
   --go-line: #C8E4C8;
-  --go-tx: #4A7A4A;
+  --go-tx: #437043;
   --go-dk: #2A5A2A;
   --go-dot: #4FA34F;
   --fc: #2E7D32;
   --fc-a18: rgba(46,125,50,.18);
   --fc-a45: rgba(46,125,50,.45);
-  --up: #2E8A3E;
+  --up: #287A36;
   --done: #3E8E5A;
   --done-fill: #5FA877;
   /* Rot */
@@ -83,7 +84,7 @@
   /* Orange (knapp, darunter) */
   --amb: #E8A33D;
   --amb-bg: #FDF3E4;
-  --amb-tx: #B87A15;
+  --amb-tx: #93610F;
   --amb-tx-2: #7A5310;
   --amb-tx-3: #8A5A0E;
   --amb-tx-4: #9A6410;
@@ -96,8 +97,8 @@
   --blue-bd: #B8C8DC;
   --blue-2: #2F6FB0;
   /* Studios (Stats, Kraftindex) */
-  --st-1: #B07810;
-  --st-2: #2F6FA8;
+  --st-1: #7F560B;
+  --st-2: #285F90;
   --st-3: #7A4FA0;
   --st-4: #2E8A6E;
   --st-x: #7A7A7A;
@@ -110,7 +111,7 @@
    Gleiche Namen wie oben, nur Farbwerte. Auto folgt dem System (auch Energiesparmodus). */
 :root[data-theme="dark"] {
   --bg: #111214; --surface: #1B1C1F; --border: #2C2E32;
-  --text: #ECECEA; --muted: #8E9096; --dim: #4A4C52;
+  --text: #ECECEA; --muted: #8E9096; --dim: #72757B; --field-bd: #6A6D73;
   --push: #C5D33E; --push-bg: #262B10; --push-bd: #6B7A00;
   --pull: #5CB8E6; --pull-bg: #0F2636; --pull-bd: #1F6A94;
   --legs: #F08A62; --legs-bg: #361A11; --legs-bd: #A8492A;
@@ -134,7 +135,7 @@
   --amb-tx-3: #F0B868; --amb-tx-4: #E3AA4E;
   --gold: #E0A53A; --gold-bd: #B88326; --gold-tint: rgba(224,160,48,.16);
   --blue: #7FAEDC; --blue-bg: #16222F; --blue-bd: #34506E; --blue-2: #6FA8E0;
-  --st-1: #E0A53A; --st-2: #6FA8E0; --st-3: #B48CDB; --st-4: #4FC0A0; --st-x: #9A9A9A;
+  --st-1: #E0A53A; --st-2: #7DB3E6; --st-3: #B48CDB; --st-4: #4FC0A0; --st-x: #9A9A9A;
   --st-1-tint: #E0A53A26; --st-2-tint: #6FA8E026; --st-3-tint: #B48CDB26; --st-4-tint: #4FC0A026; --st-x-tint: #9A9A9A26;
   color-scheme: dark;
 }
@@ -183,7 +184,7 @@ html, body { background: var(--bg); color: var(--text); font-family: var(--fb); 
 .eb[data-e="Pull"].active { border-color: var(--pull-bd); color: var(--pull); background: var(--pull-bg); }
 .eb[data-e="Legs"].active { border-color: var(--legs-bd); color: var(--legs); background: var(--legs-bg); }
 input[type="date"], input[type="number"], input[type="text"], select {
-  width: 100%; padding: 14px 16px; background: var(--surface); border: 2px solid var(--border);
+  width: 100%; padding: 14px 16px; background: var(--surface); border: 2px solid var(--field-bd);
   border-radius: 10px; color: var(--text); font-family: var(--fb); font-size: 15px;
   margin-bottom: 16px; appearance: none; -webkit-appearance: none; outline: none; transition: border-color .15s;
 }
@@ -192,7 +193,7 @@ input::placeholder { color: var(--dim); }
 input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.5; cursor: pointer; }
 .sr { display: flex; gap: 8px; margin-bottom: 16px; }
 .sc { flex: 1; }
-.sc label { display: block; font-size: 10px; color: var(--dim); text-align: center; margin-bottom: 4px; font-weight: 600; letter-spacing: 1px; }
+.sc label { display: block; font-size: 10px; color: var(--muted); text-align: center; margin-bottom: 4px; font-weight: 600; letter-spacing: 1px; }
 .sc input { text-align: center; margin-bottom: 0; padding: 14px 4px; }
 
 /* HINT */
@@ -217,7 +218,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.5; cursor: po
 .last-entry { display: none; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; }
 .last-entry.show { display: flex; align-items: center; gap: 10px; }
 .last-icon { font-size: 16px; flex-shrink: 0; }
-.last-lbl { font-size: 10px; font-weight: 700; color: var(--dim); letter-spacing: 1px; text-transform: uppercase; }
+.last-lbl { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
 .last-data { font-size: 14px; font-weight: 600; color: var(--text); margin-top: 2px; }
 .last-up { background: var(--go-bg); color: var(--go); font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 5px; margin-left: 4px; white-space: nowrap; }
 
@@ -287,7 +288,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.5; cursor: po
 .xbtn { margin: 16px 20px; width: calc(100% - 40px); padding: 14px; background: var(--surface); border: 2px solid var(--border); border-radius: 12px; font-family: var(--fb); font-weight: 600; font-size: 14px; color: var(--muted); cursor: pointer; transition: border-color .15s, color .15s; display: block; }
 .xbtn:hover { border-color: var(--focus); color: var(--text); }
 
-.empty { text-align: center; padding: 60px 20px; color: var(--dim); }
+.empty { text-align: center; padding: 60px 20px; color: var(--muted); }
 .ei2 { font-size: 48px; margin-bottom: 16px; }
 
 /* PLAN */
@@ -316,7 +317,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.5; cursor: po
 .ptipp { margin-top: 10px; padding: 8px 10px; background: var(--fill-4); border-left: 2px solid var(--neutral); border-radius: 0 6px 6px 0; font-size: 12px; color: var(--text-2); line-height: 1.4; }
 .ptipp strong { color: var(--neutral); }
 .pnote { margin: 16px 20px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; font-size: 12px; color: var(--muted); line-height: 1.6; }
-.pver { text-align: center; font-size: 11px; color: var(--dim); padding: 8px 20px 4px; }
+.pver { text-align: center; font-size: 11px; color: var(--muted); padding: 8px 20px 4px; }
 
 /* STATS */
 .stcard { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
@@ -327,7 +328,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.5; cursor: po
 .stc-delta.down { background: var(--alarm-bg); color: var(--alarm); }
 .stc-delta.flat { background: var(--fill-1); color: var(--muted); }
 .spark { width: 100%; height: 44px; display: block; }
-.spark-none { font-size: 12px; color: var(--dim); padding: 12px 0; text-align: center; }
+.spark-none { font-size: 12px; color: var(--muted); padding: 12px 0; text-align: center; }
 .stc-meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
 .stc-meta strong { color: var(--text); }
 
@@ -369,7 +370,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.5; cursor: po
 .wstart-txt strong { font-weight: 700; }
 .wset { margin: 16px 20px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
 .wset-h { font-family: var(--fd); font-size: 14px; letter-spacing: 2px; color: var(--muted); margin-bottom: 4px; }
-.wset-sub { font-size: 11px; color: var(--dim); line-height: 1.45; margin-bottom: 12px; }
+.wset-sub { font-size: 11px; color: var(--muted); line-height: 1.45; margin-bottom: 12px; }
 .wset-btn { flex: 1; padding: 12px; border-radius: 10px; border: 2px solid var(--border); background: transparent; font-family: var(--fb); font-weight: 700; font-size: 13px; color: var(--muted); cursor: pointer; transition: border-color .15s, color .15s; }
 .wset-btn.prim { background: var(--neutral); border-color: var(--neutral); color: var(--on-neutral); }
 </style>

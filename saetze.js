@@ -80,7 +80,7 @@ var CSS = [
   ".sz-r.ok { background:var(--go-bg); }",
   ".sz-n { font-family:var(--fd); font-size:18px; color:var(--text-2); }",
   ".sz-p { font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }",
-  ".sz-r input { box-sizing:border-box; width:100%; height:44px; margin:0; padding:0 4px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); text-align:center; font-family:var(--fb); font-size:16px; font-weight:700; }",
+  ".sz-r input { box-sizing:border-box; width:100%; height:44px; margin:0; padding:0 4px; border:1px solid var(--field-bd); border-radius:10px; background:var(--surface); color:var(--text); text-align:center; font-family:var(--fb); font-size:16px; font-weight:700; }",
   ".sz-r input.anders { border-color:var(--push-bd); background:var(--push-bg); }",
   ".sz-ck { width:48px; height:44px; border-radius:10px; border:none; background:var(--fill-1); color:var(--muted); display:flex; align-items:center; justify-content:center; cursor:pointer; }",
   ".sz-r.ok .sz-ck { background:var(--go); color:var(--on-neutral); }",

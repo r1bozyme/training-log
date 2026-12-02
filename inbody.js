@@ -507,7 +507,7 @@ root.tlInbodyJump = function () {
 
 var CSS = [
   ".ib-sec { margin-top:16px; }",
-  ".ib-vt { font-size:11px; font-weight:700; color:var(--muted); margin-top:8px; } .ib-vt span { font-weight:600; color:var(--dim); }",
+  ".ib-vt { font-size:11px; font-weight:700; color:var(--muted); margin-top:8px; } .ib-vt span { font-weight:600; color:var(--muted); }",
   ".ib-h { font-size:14px; font-weight:700; padding:8px 12px; border-radius:8px; margin-bottom:6px; }",
   ".ib-h.ib-ok { background:var(--go-bg); color:var(--go); }",
   ".ib-h.ib-offen { background:var(--fill-2); color:var(--text); }",

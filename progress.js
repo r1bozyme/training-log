@@ -830,7 +830,7 @@ const CSS = `
 .pgh-n { font-size: 11px; color: var(--muted); margin-top: 2px; }
 .last-entry.show > div:last-child { min-width: 0; }
 .last-not { font-size: 12px; color: var(--muted); margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.last-not-d { color: var(--dim); font-size: 11px; }
+.last-not-d { color: var(--muted); font-size: 11px; }
 `;
 
 let timerEndAt = 0;

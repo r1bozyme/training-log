@@ -645,11 +645,11 @@ const CSS = `
 .dsrow-d { font-size: 12px; color: var(--muted); width: 82px; flex-shrink: 0; font-weight: 600; }
 .dsrow-v { font-size: 14px; font-weight: 700; flex: 1; }
 .dsrow-t { font-size: 12px; color: var(--muted); font-weight: 600; flex-shrink: 0; font-variant-numeric: tabular-nums; }
-.dsrow-t.dim { color: var(--dim); font-weight: 500; font-size: 11px; }
+.dsrow-t.dim { color: var(--muted); font-weight: 500; font-size: 11px; }
 .drscale { display: flex; gap: 3px; }
 .drbtn { flex: 1; padding: 11px 0; border-radius: 7px; border: 1.5px solid var(--border); background: transparent; font-family: var(--fb); font-weight: 700; font-size: 12px; color: var(--muted); cursor: pointer; transition: all .12s; min-width: 0; }
 .drbtn.on { border-color: var(--text); background: var(--text); color: var(--on-neutral); }
-.drends { display: flex; justify-content: space-between; font-size: 10px; color: var(--dim); font-weight: 600; margin-top: 6px; }
+.drends { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); font-weight: 600; margin-top: 6px; }
 .dmin { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
 .dminl { font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
 .dhead { display: flex; align-items: center; gap: 10px; margin: 30px 20px 12px; }
