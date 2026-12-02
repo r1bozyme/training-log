@@ -31,7 +31,7 @@ window.tlTermine = TERMINE;
 // Nächster Monatsreview (Kalender: Export-Termin am 1.). null → Monat aus PLAN.version.
 var REVIEW = "2027-01-06";   // Dezember-Review nach der InBody-Messung am 06.01.
 // Aktueller Trainingsplan (Google Doc) – Tap auf den Plan-Chip. Beim Review aktualisieren.
-var PLAN_DOC = "https://docs.google.com/document/d/1dKhKCOQBCGH7YJNfkfgXghoYDSuN8GYWfIsAEdYzA5c/edit";
+var PLAN_DOC = "https://docs.google.com/document/d/1-Et7jPeXP2v8BCI9XhrQ4Q11wO7KZdno9qimtq_V7sU/edit";
 // Kurzfassung der Messbedingungen – Tap auf den InBody-Chip.
 var INBODY_HINWEIS = "07:00 nüchtern, vor dem Trinken · Ruhetag am Vortag";
 
