@@ -737,7 +737,10 @@ function saveEntry() {
     showView("log");
   } else {
     showLastEntry(uebung);
-    showFlash("Gespeichert ✓");
+    // 02.12.: Im Eintrag-Tab bestätigt der Knopf selbst (saetze.js), statt der
+    // Meldung, die gleichfarbig auf SPEICHERN lag.
+    if (typeof window.szGespeichert === "function") window.szGespeichert();
+    else showFlash("Gespeichert ✓");
   }
 }
 

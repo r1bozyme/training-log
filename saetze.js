@@ -28,6 +28,8 @@
    - SPEICHERN klebt unten über der Leiste und zeigt „2 / 4 Sätze“.
      02.12.: Dock – läuft die Pause, steht sie kompakt links neben
      SPEICHERN (Zeit + ■ Stopp, +30); die Karte klebt nicht mehr oben.
+     Nach dem Speichern wird der Knopf selbst ~1,5 s grün „GESPEICHERT ✓“
+     (window.szGespeichert, aufgerufen aus saveEntry) – keine Meldung mehr.
 
    Haken sind nur Anzeige (nicht gespeichert); sie gehen beim Wechsel der
    Übung, nach dem Speichern und beim Abbrechen zurück. Beim Bearbeiten
@@ -96,6 +98,8 @@ var CSS = [
   ".sz-dock #save-btn { flex:1; min-width:0; margin:0; white-space:nowrap; }",
   ".sz-dock.an #save-btn { letter-spacing:2px; padding-left:8px; padding-right:8px; }",
   ".sz-dock.an #save-btn::after { content:none; }",
+  "#save-btn.sz-ok { background:var(--go); color:var(--on-neutral); }",
+  "#save-btn.sz-ok[data-n]::after { content:none; }",
   ".sz-mini { display:flex; align-items:center; gap:8px; padding:0 14px; min-height:44px; border:2px solid var(--neutral); border-radius:12px; background:var(--surface); color:var(--text); font-family:var(--fd); font-size:24px; letter-spacing:1px; cursor:pointer; }",
   ".sz-mini i { font-style:normal; font-size:14px; color:var(--alarm); }",
   ".sz-d30 { min-width:48px; border:none; border-radius:12px; background:var(--fill-1); color:var(--text); font-family:var(--fb); font-size:13px; font-weight:700; cursor:pointer; }",
@@ -294,6 +298,19 @@ function render() {
   notizZeigen(false);
   acts_();
 }
+
+/* Bestätigung nach dem Speichern: SPEICHERN wird ~1,5 s grün (02.12.) */
+var okT = null;
+window.szGespeichert = function () {
+  var sb = $("save-btn");
+  if (!sb) return;
+  clearTimeout(okT);
+  sb.classList.add("sz-ok"); sb.textContent = "GESPEICHERT ✓";
+  okT = setTimeout(function () {
+    sb.classList.remove("sz-ok");
+    if (!editing()) sb.textContent = "SPEICHERN";
+  }, 1500);
+};
 
 /* Dock: Mini-Timer spiegelt #timer-wrap (Klasse running, #timer-disp) */
 function dockSync() {
