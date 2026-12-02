@@ -73,6 +73,10 @@
 // (kraft.js) nicht. Wadenheben (HSR) in Sendling ab 20.11. (Einstellung
 // vorher noch nicht gefunden: 69 → 125 → 157 → 138 kg).
 // Wadenheben (HSR-Block) in Sendling ab 19.11. (133 kg, läuft an allen Tagen).
+// REVIEW 02.12. (Dezember-Revision): Bizepscurl Kabel als Alternative im
+// Clever fit (Maschine 27 kg seit Ende Oktober ohne Fortschritt); Sendling
+// bleibt bei der Maschine. Kalorien, übrige Planwerte unverändert.
+//
 // 28.11.: Shoulder Press (Maschine, Clever fit) als Alternative zurück –
 // nur im Neutralgriff, Wiedereinstieg 35 kg (progression.ab 28.11.).
 // alternativ:[…] = gleichwertige Wahl in derselben Einheit (entweder/oder):
@@ -168,11 +172,16 @@ const PLAN = {
       progression:{ schritt:2.5 },
       schritte:["Zwei Kabelzüge auf Schulterhöhe, je eine Umlenkrolle","Einen nach dem anderen nach unten ziehen – alternierend","Rumpf stabil halten, nicht schaukeln","Kontrollierte Bewegung, Lat aktiviert halten"],
       tipp:"35 kg von 30 Wdh (20.09.) auf 37 (25.09.) ausgebaut. Der Eintrag mit 70 kg am 17.09. war das Low-Row-Gerät und zählt nicht. Mit Latzug und Ruderzug zurück in der Einheit ist das jetzt Ergänzung, nicht mehr Ersatz." },
-    { name:"Bizepscurl", muskel:"Bizeps (Isolation)", typ:"isolation",
+    { name:"Bizepscurl", muskel:"Bizeps (Isolation)", typ:"isolation", alternativ:["Bizepscurl Kabel"],
       saetze:3, repzone:"10–12", aktuell:"9/11/8 @ 27 kg (22.10., Summe 28)", zielgewicht:27, ziel:"Doppelprogression bei 27 kg bis 3×12 → 29 kg",
       progression:{ schritt:2, schwelle:36 }, pause:{ secs:120, label:"120 Sek" },
       schritte:["Oberarme fixiert – nur Unterarme bewegen","Ganz unten strecken, oben 1 Sek halten","3–4 Sek absenken = mehr Muskelreiz","Kein Rückenschwung!","Pause 120 Sek – bewusst länger als sonst bei Isolation"],
       tipp:"Seit 15.08. auf 25 kg, sechs Wochen ohne Aufbau. Satz 1 hält 11–12 Wdh, der Einbruch sitzt in Satz 3 (6–9) – trotz Position am Anfang der Einheit. Gleiches Muster wie Rear Delt Fly: Erholung, nicht Kraft. Deshalb ab Oktober 120 Sek Pause bei 25 kg. Bewertung nach drei Einheiten; bewegt sich die Summe nicht, 27 kg mit 3×8–10. Nur Maschine/Kabel, Daumen nicht im Griff." },
+    { name:"Bizepscurl Kabel", muskel:"Bizeps (Isolation)", typ:"isolation", alternativ:["Bizepscurl"],
+      saetze:3, repzone:"10–12", aktuell:"Neu ab 02.12. im Clever fit – Startgewicht selbst finden (3×10 sauber)", ziel:"Summe ≥36 Wdh → nächste Stufe",
+      progression:{ schritt:1.25, schwelle:36, ab:"2026-12-02" }, pause:{ secs:120, label:"120 Sek" },
+      schritte:["Kabelzug unten, gerade Stange oder EZ-Aufsatz","Vier-Finger-Griff, Daumen NICHT um die Stange (De Quervain)","Ellenbogen fest an der Seite, kein Rückenschwung","Oben 1 Sek halten, 3 Sek absenken","Pause 120 Sek"],
+      tipp:"ALTERNATIVE nur im Clever fit: ersetzt dort die Maschine (27 kg seit Ende Oktober ohne Fortschritt, Summe 27–31). Kabel = konstante Spannung und kleinere Sprünge. In Sendling bleibt die Maschine (35 kg, Summe steigt)." },
     { name:"Face Pulls", muskel:"Hintere Schulter · Rotatorenmanschette", typ:"isolation",
       saetze:3, repzone:"15", aktuell:"3×12 @ 25 kg (25.09.)", zielgewicht:25, ziel:"Summe ≥43 Wdh → 26,25 kg",
       progression:{ schritt:1.25 },
