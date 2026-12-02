@@ -410,6 +410,14 @@ Abweichungsstreifen) springt per Antippen auf den Namen zur Zeile
 mit 44-px-Ziel statt großem Knopf. Commits auf Branch `tracker-zeilen`,
 `oura.js`, `abw.js`, `frueh.js`.
 
+02.12.: Als gemeinsames Werkzeug für mehrere Module (Werte-Tab): `row()`
+und `spark()` in `werte.js`, Gruppen als Liste (`.wt-list`, Trennlinien
+per `:not(:empty) ~ :not(:empty)`, damit leere Plätze keine Linie
+erzeugen). Eine fällige Eingabe (Morgenwerte) hält die Karte offen –
+die Zeile gilt nur, solange nichts zu tun ist. Werte mit wenigen Punkten
+(Messungen im Monatsabstand) zeigen im Mini-Verlauf die letzten Werte
+der Reihe statt 14 Kalendertage. Branch `werte-zeilen`.
+
 ### Formular umbauen, Datenmodell behalten (29.11.)
 
 Eine neue Eingabe-Oberfläche (hier Satzzeilen mit Vorwert, Haken und

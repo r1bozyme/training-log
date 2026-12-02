@@ -355,9 +355,14 @@ function renderKarte(box, slot) {
   var W = window.tlWerte, S = typeof window.tlWerteState === "function" ? window.tlWerteState() : {};
   if (box.parentNode !== slot) slot.appendChild(box);
   var a = mess(), last = a[a.length - 1], prev = a[a.length - 2];
-  if (S.focus && !W.isShown("inbody")) {
-    box.innerHTML = '<div class="wt-mini" onclick="tlWerte.show(\'inbody\')"><div class="wt-lbl">InBody</div><div class="wt-mv">' +
-      (last ? "SMM " + f1(last.smm) + " · KFA " + f1(last.kfa) + " %" : "–") + '</div><span><i class=chev-r></i></span></div>';
+  /* 02.12.: Zeile (Muster Körper › Tracker) – SMM groß, KFA und Δ darunter */
+  if (!W.isShown("inbody")) {
+    var sv = {}; a.forEach(function (m) { if (typeof m.smm === "number") sv[m.date] = m.smm; });
+    var dS = last && prev ? last.smm - prev.smm : null;
+    box.innerHTML = W.row({ k: "inbody", lbl: "InBody",
+      dot: dS === null ? "" : dS >= 0.3 ? "good" : dS <= -0.3 ? "bad" : "norm",
+      sub: last ? "KFA " + f1(last.kfa) + " %" + (dS === null ? "" : " · SMM " + sg(dS)) : "noch keine Messung",
+      spark: a.length > 1 ? W.spark([{ vals: sv }], null, true) : "", big: last ? f1(last.smm) : "–", unit: last ? "SMM" : "" });
     return;
   }
   var h = '<div class="wt-card"><div class="wt-hd"><div class="wt-lbl">InBody</div><div class="wt-k">';
@@ -385,7 +390,7 @@ function renderKarte(box, slot) {
     }
     h += '<div class="dhint">Das Foto wird nur zum Auslesen an Claude geschickt und nicht gespeichert. Unterschiede bis etwa ±0,3 kg SMM liegen im Messrauschen des Geräts.</div>';
   }
-  box.innerHTML = S.focus && W.isShown("inbody") ? W.foldable(h + '</div>', "inbody") : h + '</div>';
+  box.innerHTML = W.isShown("inbody") ? W.foldable(h + '</div>', "inbody") : h + '</div>';
 }
 
 function renderMess() {

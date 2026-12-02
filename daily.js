@@ -245,7 +245,7 @@ window.dailyOpenItems = openItems;   // header.js: Chip im Werte-Tab
 // Sprung zu einem Abschnitt; eine zur Zeile geschrumpfte Karte wird dabei aufgeklappt.
 const KARTE = { "d-kcalsec": "kcal", "d-weightsec": "weight", "wt-ibsec": "inbody", "d-stiffsec": "stiff", "d-thumbsec": "thumb" };
 window.tlJump = function (id) {
-  if (KARTE[id] && window.tlWerte && document.querySelector("#" + id + " .wt-mini")) tlWerte.show(KARTE[id]);
+  if (KARTE[id] && window.tlWerte && document.querySelector("#" + id + " .wt-mini, #" + id + " .wt-row")) tlWerte.show(KARTE[id]);
   const sec = document.getElementById(id);
   if (!sec) return;
   tlScrollTo(sec);
@@ -275,6 +275,9 @@ window.jumpOpen = function () {
 // [inbody.js]) und Sehnen (Steifigkeit · Handgelenk), Diagnose als Zeile.
 // Jede Karte: Kennzahl Ø 7 Tage mit Vorwoche, Zeile „Heute“ mit ✎,
 // Verlauf (Zeitraum oben), aufklappbare Einzelwerte & Erläuterung.
+// 02.12.: Zeilen-Muster wie Körper › Tracker – Karten sind eingeklappt eine
+// Zeile (Wert groß, Status, Mini-Verlauf), gruppiert als .wt-list; aufgeklappt
+// bleibt gemerkt (werte.js, Zweig wz). Fällige Eingaben halten die Karte offen.
 // Fehlt morgens Steifigkeit oder Handgelenk, steht die Skala direkt in
 // der Karte und die übrigen Karten schrumpfen auf eine Zeile. Offene Karten
 // zeigen morgens nur Kennzahl und Eingabe (kompakt), Graph und Einzelwerte
@@ -384,8 +387,10 @@ window.buildDaily = function () {
   // Zustand für die übrigen Karten (gewicht.js, inbody.js, diag.js)
   window.tlWerteState = function () { return { date: date, isToday: isToday, focus: focus, weighOpen: weighOpen, weighMissed: weighMissed, sehnenOpen: isToday && (stiffOpen || thumbOpen) }; };
   if (!focus) W.resetShown();
-  const isMini = (k, open) => focus && !open && !W.isShown(k);
-  const fold = (html, k, open) => focus && !open && W.isShown(k) ? W.foldable(html, k) : html;
+  // 02.12.: Zeilen-Muster – jede Karte ist eine Zeile, bis sie aufgeklappt
+  // wird (gemerkt) oder eine Eingabe fällig ist (dann offen wie bisher).
+  const isMini = (k, open) => !open && !W.isShown(k);
+  const fold = (html, k, open) => !open && W.isShown(k) ? W.foldable(html, k) : html;
   const lab = isToday ? "Heute" : fmtDate(date).slice(0, 6);
 
   // ══ Kalorienziel ══
@@ -434,8 +439,17 @@ window.buildDaily = function () {
     else kHint = `Nur <strong>${nHit} von ${logged.length}</strong> erfassten Tagen der letzten zwei Wochen im Ziel. Wenn der Gewichtstrend gleichzeitig flach liegt, ist die Zufuhr die Ursache, nicht das Training.`;
   }
   const kEd = W.isEdit("kcal");
+  // Zeile: letzte zwei Wochen als Punkte (Mo–So), Quote der letzten 14 Tage als Status
+  let kDots = "";
+  for (let i = 0; i < 14; i++) {
+    const d = W.addDays(W.addDays(mon0, -7), i), e = byDate[d] || {};
+    kDots += `<i class="${d > t ? "" : e.kcal || ""}"></i>`;
+  }
+  const k14 = lastNDays(14, date).filter(d => byDate[d] && byDate[d].kcal), k14h = k14.filter(d => byDate[d].kcal === "hit").length;
   const kcalHtml = isMini("kcal", false)
-    ? mini("kcal", "Kalorienziel", kLog ? `${kHit} / ${kLog} im Ziel` : "–")
+    ? W.row({ k: "kcal", lbl: "Kalorienziel", dot: k14.length >= 5 ? (k14h / k14.length >= 0.7 ? "good" : "warn") : "",
+        sub: k14.length ? `${k14h} von ${k14.length} im Ziel · 14 Tage` : "noch zu wenige Tage", spark: `<span class="wt-kdots" aria-hidden="true">${kDots}</span>`,
+        big: kLog ? `${kHit}/${kLog}` : "–" })
     : `<div class="wt-card">
         <div class="wt-hd"><div class="wt-lbl">Kalorienziel</div><div class="wt-k">
           <span class="wt-kv">${kLog ? kHit + " / " + kLog : "–"}</span>
@@ -489,8 +503,11 @@ window.buildDaily = function () {
         series: [{ vals: rv, kind: "raw", color: "var(--ch-raw)", width: 1.5, name: "Tag" }, { vals: rv, kind: "avg", color: "var(--text)", name: "Ø 7" }] })
       + W.legend([["Tageswert", "var(--ch-raw)"], ["Ø 7 Tage", "var(--text)"]])
     : `<div class="dhint">Direkt nach dem Aufstehen auf den ersten ~20 Schritten bewerten. 0 = nichts zu spüren, 10 = maximal steif. Immer dieselbe Belastung, unabhängig davon, wie der Morgen weiterläuft – das ist der Grund für die Skala statt der Uhr.</div>`;
+  const sDot = d => d === null ? "" : Math.round(d * 10) / 10 <= -0.5 ? "good" : Math.round(d * 10) / 10 >= 0.5 ? "bad" : "norm";
   const stiffHtml = isMini("stiff", stiffOpen)
-    ? mini("stiff", "Morgensteifigkeit", a1 === null ? "–" : "Ø " + fmtNum(a1, 1) + (sDelta === null ? "" : " · " + sign1(sDelta)))
+    ? W.row({ k: "stiff", lbl: "Morgensteifigkeit", dot: sDot(sDelta),
+        sub: `Ø 7 T · Vorwoche ${a2 === null ? "–" : fmtNum(a2, 1)}`,
+        spark: W.spark([{ vals: rv }], date), big: a1 === null ? "–" : fmtNum(a1, 1) })
     : `<div class="wt-card">
         <div class="wt-hd"><div class="wt-lbl">Morgensteifigkeit</div><div class="wt-k">
           <span class="wt-kv">${a1 === null ? "–" : fmtNum(a1, 1)}</span>${sDelta === null ? "" : `<span class="wt-kd ${deltaCls(sDelta)}">${sign1(sDelta)}</span>`}
@@ -537,8 +554,12 @@ window.buildDaily = function () {
       + W.legend([["Links Ø 7 Tage", "var(--text)"], ["Rechts Ø 7 Tage (gestrichelt)", "var(--blue-2)"]])
     : `<div class="dhint">Morgens, gleiche Zeit wie die Steifigkeit: Daumen gegen leichten Widerstand der anderen Hand strecken und den Schmerz über dem Griffelfortsatz bewerten. Immer derselbe Test. Bewertet wird der 7-Tage-Trend, nicht der einzelne Tag.</div>`;
   const recentH = hAll.filter(d => d.date <= date).slice(-7).reverse();
+  const hWorst = dL === null ? dR : dR === null ? dL : Math.max(dL, dR);
   const thumbHtml = isMini("thumb", thumbOpen)
-    ? mini("thumb", "Handgelenk", `L ${f(L1)} · R ${f(R1)}`)
+    ? W.row({ k: "thumb", lbl: "Handgelenk", dot: sDot(hWorst),   // schlechtere Seite zählt
+        sub: `Vorwoche ${f(L2)} / ${f(R2)}`,
+        spark: W.spark([{ vals: hvL, color: "var(--ch-lbl)" }, { vals: hvR, color: "var(--blue-2)", dot: "var(--blue-2)" }], date),
+        big: `${f(L1)}<small>L</small> ${f(R1)}`, unit: "R" })
     : `<div class="wt-card">
         <div class="wt-hd"><div class="wt-lbl">Handgelenk Daumenseite</div><div class="wt-k">
           ${kSide("L", L1, dL)}${kSide("R", R1, dR)}
@@ -654,12 +675,16 @@ const MARKUP = `
 <div class="dtodo" id="d-todo"></div>
 <div class="wt-range" id="wt-range"></div>
 <div class="dhead"><div class="dhl">ENERGIEBILANZ</div><div class="dhline"></div></div>
+<div class="wt-list" id="wt-l-eb">
 <div class="wt-wrap" id="d-kcalsec"></div>
 <div class="wt-wrap" id="d-weightsec"></div>
 <div class="wt-wrap" id="wt-ibsec"></div>
+</div>
 <div class="dhead"><div class="dhl">SEHNEN</div><div class="dhline"></div></div>
+<div class="wt-list" id="wt-l-se">
 <div class="wt-wrap" id="d-stiffsec"></div>
 <div class="wt-wrap" id="d-thumbsec"></div>
+</div>
 `;
 
 // ─── INIT ──────────────────────────────────────

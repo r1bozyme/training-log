@@ -87,7 +87,7 @@ var CSS = [
   ".dg-btns { display:flex; gap:8px; margin-top:12px; }",
   ".dg-btns button { flex:1; padding:9px; border-radius:10px; border:1px solid var(--border); background:transparent; font-size:13px; font-family:var(--fb); color:var(--text); }",
   ".dg-note { font-size:12px; color:var(--muted); margin-top:10px; line-height:1.45; }",
-  "#dg-cont .wt-mini { margin-bottom:24px; }",
+  "#dg-cont .wt-mini, #dg-cont .wt-list { margin-bottom:24px; }",
   ".dg-card.wt-dg { margin-top:12px; }"
 ].join("\n");
 
@@ -105,7 +105,10 @@ function render() {
   /* 13.11.: im neuen Werte-Tab eine Zeile, aufgeklappt bei Fehlern oder auf Tipp */
   var W = window.tlWerte, karte = W && document.getElementById("d-kcalsec");
   if (karte && !errs.length && !W.isMore("diag")) {
-    box.innerHTML = '<div class="wt-mini" onclick="tlWerte.more(\'diag\')"><div class="wt-lbl">Diagnose</div><div class="wt-mv">Fehler: keine</div><span><i class=chev-r></i></span></div>';
+    /* 02.12.: Zeile im Muster des Werte-Tabs */
+    box.innerHTML = W.row
+      ? '<div class="wt-list">' + W.row({ lbl: "Diagnose", click: "tlWerte.more('diag')", sub: "keine Fehler protokolliert", big: "" }) + '</div>'
+      : '<div class="wt-mini" onclick="tlWerte.more(\'diag\')"><div class="wt-lbl">Diagnose</div><div class="wt-mv">Fehler: keine</div><span><i class=chev-r></i></span></div>';
     return;
   }
   var sp = persisted === true ? '<span class="dg-ok">dauerhaft ✓</span>'

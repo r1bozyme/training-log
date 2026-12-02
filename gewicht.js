@@ -117,13 +117,15 @@ function build() {
   var rateStr = rate === null ? "–" : (rate > 0 ? "+" : "−") + fmtNum(Math.abs(rate), 2);
   var rateCls = rate === null ? "" : rate >= W_MIN && rate <= W_MAX ? "good" : "warn";
 
-  /* Morgens geschrumpft, solange anderes offen ist und hier nichts fällig */
-  if (S.focus && !S.weighOpen && !W.isShown("weight")) {
-    slot.innerHTML = '<div class="wt-mini" onclick="tlWerte.show(\'weight\')"><div class="wt-lbl">Gewicht</div><div class="wt-mv">' +
-      (cur ? kgStr(cur.trend) + " · " + (ph && rate === null ? "Übergang" : rateStr + "/Wo") : "–") + '</div>' +
+  /* 02.12.: Zeile (Muster Körper › Tracker), solange nicht aufgeklappt und nichts fällig */
+  if (!S.weighOpen && !W.isShown("weight")) {
+    var wv = {}; all.forEach(function (w) { wv[w.date] = w.kg; });
+    slot.innerHTML = W.row({ k: "weight", lbl: "Gewicht",
+      dot: rate === null ? "" : rateCls === "good" ? "good" : "warn",
+      sub: ph && rate === null ? "Übergang bis " + dm(ph.ende) : rate === null ? "Trend kg" : rateStr + " kg/Wo · " + (rate > W_MAX ? "über" : rate < W_MIN ? "unter" : "im") + " Korridor",
+      spark: W.spark([{ vals: wv }], date), big: cur ? kgStr(cur.trend) : "–", unit: "kg",
       /* ＋ wiegt auch an Tagen außer Di/Fr mit einem Tipp */
-      (onDate ? "" : '<button type="button" class="wt-mplus" aria-label="Gewicht eintragen" onclick="event.stopPropagation();tlWerte.showEdit(\'weight\')">＋</button>') +
-      '<span><i class=chev-r></i></span></div>';
+      extra: onDate ? "" : '<button type="button" class="wt-mplus" aria-label="Gewicht eintragen" onclick="event.stopPropagation();tlWerte.showEdit(\'weight\')">＋</button>' });
     return;
   }
 
@@ -214,7 +216,7 @@ function build() {
       '. Gewichtsdaten sind im CSV-Export im Log-Tab enthalten.</div>' + startEditor();
   }
   h += '</div>';
-  slot.innerHTML = S.focus && !S.weighOpen && W.isShown("weight") ? W.foldable(h, "weight") : h;
+  slot.innerHTML = !S.weighOpen && W.isShown("weight") ? W.foldable(h, "weight") : h;
 }
 
 var CSS = [
