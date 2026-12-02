@@ -308,6 +308,9 @@ Zuletzt aktualisiert: 21.11.2026 (Nachtmodus, aus dem Finanz-Cockpit, in trainin
   Dialog.
 - **Stolperfalle:** Höhe des Sheets über der Tastatur über `visualViewport`
   begrenzen, sonst ragt es oben aus dem Bild (f424c51).
+- 02.12.: `tlAsk.css()` lädt den Sheet-Stil auch für eigene Sheets mit
+  freiem Inhalt (z. B. Vorschlagskarten in `abend.js`) – CSS wird sonst erst
+  beim ersten tlAsk-Aufruf eingefügt, ein eigenes Sheet bliebe unsichtbar.
 - **Code:** `dialog.js` · Commit 43245e8
 
 ### Bis an den Bildschirmrand

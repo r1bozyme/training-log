@@ -139,6 +139,12 @@ window.vrAdd = function (sel) {
 window.vrBought = function (pid, n) { window.vrPlus(pid, n); };
 /* scan.js (08.11.): eine Packung buchen (n = -1 für Rückgängig), ohne Neuzeichnen
    pro Scan; nimmt das Produkt bei Bedarf in den Vorrat auf. Gibt den Namen zurück. */
+/* 02.12.: Rest in Produkteinheiten (g, Stück …) für den Abend-Solver;
+   null = Produkt im Vorrat nicht erfasst */
+window.vrRest = function (pid) {
+  var r = liste().find(function (x) { return x.pid === pid; });
+  return r && r.erfasst && typeof r.rest === "number" ? Math.max(0, r.rest) : null;
+};
 window.vrScanPlus = function (pid, n) {
   var P = prodMap(); if (!P[pid]) return null;
   var s = state();

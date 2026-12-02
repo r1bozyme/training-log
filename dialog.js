@@ -243,6 +243,7 @@ function typedD(o) {
   }, false);
 }
 
-window.tlAsk = { confirm: confirmD, alert: alertD, form: formD, typed: typedD, num: num };
+window.tlAsk = { confirm: confirmD, alert: alertD, form: formD, typed: typedD, num: num,
+  css: ensureCSS };   // 02.12.: eigene Sheets im selben Stil (abend.js)
 
 })();

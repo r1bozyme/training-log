@@ -496,6 +496,23 @@ window.foodAdd = function (pid, menge) {
   showFlash(pr.n + " ✓");
 };
 
+/* 02.12.: Mehrere Posten auf einmal (Abend-Solver, abend.js) */
+window.foodAddMulti = function (list) {
+  var d = curDate(), arr = dayItems(d).slice(), n = 0, t = Date.now();
+  (list || []).forEach(function (x, i) {
+    var pr = prod(x.pid), m = Number(x.menge);
+    if (!pr || !isFinite(m) || m <= 0) return;
+    arr.push({ id: t + i, pid: pr.id, n: pr.n, menge: m, unit: pr.unit, ref: pr.ref,
+               kcal: pr.kcal, kh: pr.kh, f: pr.f, p: pr.p });
+    n++;
+  });
+  if (!n) return;
+  putItems(d, arr);
+  fOpen = null; fSearch = "";
+  buildFood();
+  showFlash(n + " Posten eingetragen ✓");
+};
+
 /* 08.11.: Einmal-Posten ohne Produkt (Restaurant, Schätzung per speise.js).
    Werte je Portion, Menge 1 – änderbar über ✎. Der Tag wird automatisch
    als „geschätzt“ markiert, damit er aus dem Waagen-Abgleich fällt. */
@@ -1302,7 +1319,10 @@ window.buildFood = function () {
         (richt ? " · " + richt : "") +
         (fettKnapp ? " · <strong>Fett nur noch " + n0(rest.f) + " g</strong>" : ", Fett ≤ " + n0(rest.f) + " g");
     }
-    pensum = '<div class="fpline1 ' + pcls + '">' + line + "</div>";
+    pensum = '<div class="fpline1 ' + pcls + '">' + line +
+      /* 02.12.: Abend-Solver (abend.js) */
+      (window.tlAbend && rest.kcal >= 250 && d === todayStr() ? '<br><button type="button" class="fp-abend" onclick="tlAbend.open()">Abendessen vorschlagen ›</button>' : "") +
+      "</div>";
   }
 
   /* Tagesliste */
