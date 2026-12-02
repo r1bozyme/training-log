@@ -13,6 +13,10 @@
       „Diagnose“ ganz unten im Werte-Tab: Speicherstatus, Belegung je App,
       letzte Fehler, „Kopieren“ für die Weitergabe im Chat.
 
+   3. Review-Zeile (02.12.2026): „Review öffnen ↗“ über der Diagnose im
+      Werte-Tab öffnet die laufende Review-Seite in Claude (Data-Artefakt,
+      liest review/stand.json aus training-log-data). Nur ein Link, keine Daten.
+
    Lädt als erstes Modul, damit Fehler aller späteren Module erfasst werden.
    Fehler in index.html/plan.js vor diesem Zeitpunkt bleiben außen vor.
    ═══════════════════════════════════════════════════ */
@@ -21,6 +25,7 @@
 
 var KEY = "tl-err", MAX = 25;
 var persisted = null, est = null, allOpen = false, box = null;
+var REVIEW = "https://claude.ai/artifact/3sZyir73Y91u3ZeYbF3ygV";
 
 function read() { try { var v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
 function write(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
@@ -104,16 +109,18 @@ function render() {
   var errs = read().slice().reverse(), ls = lsBytes();
   /* 13.11.: im neuen Werte-Tab eine Zeile, aufgeklappt bei Fehlern oder auf Tipp */
   var W = window.tlWerte, karte = W && document.getElementById("d-kcalsec");
+  /* 02.12.: Review-Zeile über der Diagnose */
+  var rv = karte && W.row ? W.row({ lbl: "Review öffnen", click: "tlDiag.review()", sub: "laufender Stand in Claude", big: "↗" }) : "";
   if (karte && !errs.length && !W.isMore("diag")) {
     /* 02.12.: Zeile im Muster des Werte-Tabs */
     box.innerHTML = W.row
-      ? '<div class="wt-list">' + W.row({ lbl: "Diagnose", click: "tlWerte.more('diag')", sub: "keine Fehler protokolliert", big: "" }) + '</div>'
+      ? '<div class="wt-list">' + rv + W.row({ lbl: "Diagnose", click: "tlWerte.more('diag')", sub: "keine Fehler protokolliert", big: "" }) + '</div>'
       : '<div class="wt-mini" onclick="tlWerte.more(\'diag\')"><div class="wt-lbl">Diagnose</div><div class="wt-mv">Fehler: keine</div><span><i class=chev-r></i></span></div>';
     return;
   }
   var sp = persisted === true ? '<span class="dg-ok">dauerhaft ✓</span>'
          : persisted === false ? '<span class="dg-warn">nicht garantiert</span>' : "–";
-  var h = (karte ? '<div class="dg-card wt-dg"><div class="wt-hd" onclick="' + (errs.length ? "" : "tlWerte.more('diag')") + '" style="padding:10px 0 4px;cursor:pointer"><div class="wt-lbl">Diagnose</div>' +
+  var h = (rv ? '<div class="wt-list">' + rv + '</div>' : "") + (karte ? '<div class="dg-card wt-dg"><div class="wt-hd" onclick="' + (errs.length ? "" : "tlWerte.more('diag')") + '" style="padding:10px 0 4px;cursor:pointer"><div class="wt-lbl">Diagnose</div>' +
         (errs.length ? "" : '<span style="color:var(--muted)"><i class=chev-d></i></span>') + '</div>'
       : '<div class="dhead"><div class="dhl">DIAGNOSE</div><div class="dhline"></div></div><div class="dg-card">') +
     '<div class="dg-row"><span>Speicher</span>' + sp + "</div>" +
@@ -135,6 +142,7 @@ function render() {
 }
 
 window.tlDiag = {
+  review: function () { try { window.open(REVIEW, "_blank", "noopener"); } catch (e) { location.href = REVIEW; } },
   toggle: function () { allOpen = !allOpen; render(); },
   clear: function () { write([]); allOpen = false; render(); if (window.showFlash) showFlash("Protokoll geleert"); },
   copy: function () {
