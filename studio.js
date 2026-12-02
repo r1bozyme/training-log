@@ -231,13 +231,13 @@ var CSS = `
 .st-row { display: flex; gap: 8px; align-items: stretch; }
 .st-row select { flex: 1; min-width: 0; }
 .st-ed { width: 52px; flex-shrink: 0; margin-bottom: 16px; border-radius: 10px; border: 2px solid var(--border);
-  background: var(--surface); color: var(--muted); font-size: 17px; cursor: pointer; }
+  background: var(--surface); color: var(--muted); font-size: 16px; cursor: pointer; }
 .st-ed:active { background: var(--bg); }
 #f-studio.fremd { border-color: var(--gold-bd); }
 .st-hint { display: none; margin: -8px 0 16px; font-size: 12px; line-height: 1.5; color: var(--muted); }
 .st-hint.show { display: block; }
 .st-hint b { color: var(--gold); }
-.st-tag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .5px; color: var(--gold);
+.st-tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .5px; color: var(--gold);
   background: var(--gold-tint); border-radius: 6px; padding: 1px 6px; margin-left: 4px; vertical-align: 1px; }
 `;
 

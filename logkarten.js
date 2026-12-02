@@ -53,7 +53,7 @@ function zeile(e, tagStudio) {
     '<span class="ebdg badge-' + e.einheit + '">' + String(e.einheit).toUpperCase() + '</span>' +
     '<div class="ei"><div class="en">' + esc(e.uebung) + '</div>' + (meta ? '<div class="em">' + meta + '</div>' : "") + '</div>' +
     (e.erhoehen ? '<span class="ubdg">↑</span>' : "") +
-    '<button class="dbtn" onclick="startEdit(' + e.id + ')" style="font-size:15px" aria-label="Bearbeiten">✎</button>' +
+    '<button class="dbtn" onclick="startEdit(' + e.id + ')" style="font-size:16px" aria-label="Bearbeiten">✎</button>' +
     '<button class="dbtn ' + (ip ? "confirm" : "") + '" onclick="handleDel(' + e.id + ')" aria-label="Löschen">' + (ip ? "✓" : "×") + '</button>' +
   '</div>';
 }
@@ -144,7 +144,7 @@ var CSS = [
   ".lk-wrap { padding: 12px 20px 0; }",
   ".lk-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }",
   ".lk-hd { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; padding: 13px 14px; border: none; background: transparent; font-family: var(--fb); text-align: left; cursor: pointer; color: var(--text); }",
-  ".lk-d { font-family: var(--fd); font-size: 17px; letter-spacing: 1px; flex-shrink: 0; min-width: 78px; }",
+  ".lk-d { font-family: var(--fd); font-size: 16px; letter-spacing: 1px; flex-shrink: 0; min-width: 78px; }",
   ".lk-b { display: flex; gap: 4px; flex-shrink: 0; }",
   ".lk-m { flex: 1; min-width: 0; font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }",
   ".lk-c { color: var(--dim); font-size: 12px; flex-shrink: 0; }",

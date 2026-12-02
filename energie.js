@@ -170,7 +170,7 @@ var CSS = [
   ".eb-b { padding:8px 0 10px; border-bottom:1px solid var(--border); }",
   ".eb-b:last-of-type { border-bottom:none; }",
   ".eb-t { font-size:11px; font-weight:700; color:var(--muted); letter-spacing:.5px; }",
-  ".eb-v { font-family:var(--fd); font-size:28px; line-height:1.1; color:var(--text); margin-top:4px; }",
+  ".eb-v { font-family:var(--fd); font-size:26px; line-height:1.1; color:var(--text); margin-top:4px; }",
   ".eb-pm { font-family:var(--fb); font-size:13px; font-weight:600; color:var(--muted); }"
 ].join("\n");
 

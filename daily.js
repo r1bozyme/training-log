@@ -590,16 +590,16 @@ const CSS = `
 .dtodo.done { border-color: var(--border); border-style: dashed; cursor: default; }
 .dtodo.past { border-color: var(--blue); cursor: default; }
 .dtrow { display: flex; align-items: center; gap: 10px; min-height: 22px; }
-.dtodo .dtl { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); flex-shrink: 0; }
-.dtodo .dtv { font-size: 13.5px; font-weight: 700; color: var(--text); flex: 1; }
+.dtodo .dtl { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); flex-shrink: 0; }
+.dtodo .dtv { font-size: 14px; font-weight: 700; color: var(--text); flex: 1; }
 .dtj { border: none; background: transparent; padding: 4px 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
 .dtodo .dta { font-size: 16px; color: var(--muted); flex-shrink: 0; }
 .dtodo .dsupbtn { margin-top: 10px; padding: 12px 0; font-size: 13px; }
 .dtodo .dtrow + .dsupbtn { margin-top: 10px; }
 .dtodo > .dsupbtn:first-child { margin-top: 0; }
 .daus { display: flex; align-items: center; gap: 10px; margin-top: 10px; cursor: default; }
-.dausc { display: flex; flex-wrap: wrap; gap: 5px; flex: 1; justify-content: flex-end; }
-.dausb { border: 1.5px solid var(--border); background: transparent; border-radius: 16px; padding: 7px 8px; font-family: var(--fb); font-size: 11.5px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.dausc { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; justify-content: flex-end; }
+.dausb { border: 1.5px solid var(--border); background: transparent; border-radius: 16px; padding: 7px 6px; font-family: var(--fb); font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; }
 .dausb.on { border-color: var(--text); color: var(--text); font-weight: 700; }
 .dtsup { display: flex; justify-content: flex-end; margin-top: 4px; }
 .dsupok { border: none; background: transparent; padding: 4px 0; font-family: var(--fb); font-weight: 700; font-size: 12px; color: var(--go); cursor: pointer; }
@@ -618,15 +618,15 @@ const CSS = `
 .dsave { padding: 14px 22px; border-radius: 10px; border: none; background: var(--text); color: var(--on-neutral); font-family: var(--fb); font-weight: 700; font-size: 13px; cursor: pointer; flex-shrink: 0; }
 .dkpi { display: flex; gap: 8px; margin-top: 12px; }
 .dkc { flex: 1; text-align: center; padding: 10px 4px; background: var(--bg); border-radius: 8px; }
-.dkn { font-family: var(--fd); font-size: 24px; line-height: 1; color: var(--text); }
+.dkn { font-family: var(--fd); font-size: 26px; line-height: 1; color: var(--text); }
 .dkn.good { color: var(--go); }
 .dkn.warn { color: var(--bad); }
 .dkn-d { font-family: var(--fb); font-size: 12px; font-weight: 700; color: var(--muted); }
 .dkn-d.good { color: var(--go); }
 .dkn-d.warn { color: var(--bad); }
-.dhside { font-size: 10px; color: var(--muted); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin: 10px 0 6px; }
+.dhside { font-size: 11px; color: var(--muted); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin: 10px 0 6px; }
 .dhside:first-of-type { margin-top: 0; }
-.dkl { font-size: 9px; color: var(--muted); font-weight: 600; letter-spacing: 1px; margin-top: 4px; text-transform: uppercase; }
+.dkl { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: 1px; margin-top: 4px; text-transform: uppercase; }
 .ddots { display: flex; gap: 4px; margin-top: 12px; flex-wrap: wrap; }
 .ddot { width: 20px; height: 20px; border-radius: 5px; background: var(--bg); border: 1px solid var(--border); }
 .ddot.under { background: var(--amb); border-color: var(--amb); }
@@ -634,7 +634,7 @@ const CSS = `
 .ddot.over  { background: var(--bad-2); border-color: var(--bad-2); }
 .ddot.est   { border: 2px dashed var(--text); }
 .ddot.trip  { box-shadow: 0 0 0 2px var(--blue); }
-.dleg { font-size: 10.5px; color: var(--muted); margin-top: 6px; }
+.dleg { font-size: 11px; color: var(--muted); margin-top: 6px; }
 .destbtn.trip.on { border-color: var(--blue); color: var(--blue); background: var(--blue-bg); }
 .destbtn { display: block; width: 100%; margin-top: 8px; padding: 9px 0; border-radius: 10px; border: 1.5px dashed var(--border); background: transparent; font-family: var(--fb); font-weight: 600; font-size: 12px; color: var(--muted); cursor: pointer; transition: all .15s; }
 .destbtn.on { border-style: solid; border-color: var(--text); color: var(--text); background: var(--bg); }
@@ -649,15 +649,15 @@ const CSS = `
 .drscale { display: flex; gap: 3px; }
 .drbtn { flex: 1; padding: 11px 0; border-radius: 7px; border: 1.5px solid var(--border); background: transparent; font-family: var(--fb); font-weight: 700; font-size: 12px; color: var(--muted); cursor: pointer; transition: all .12s; min-width: 0; }
 .drbtn.on { border-color: var(--text); background: var(--text); color: var(--on-neutral); }
-.drends { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); font-weight: 600; margin-top: 6px; }
+.drends { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 6px; }
 .dmin { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
-.dminl { font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+.dminl { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
 .dhead { display: flex; align-items: center; gap: 10px; margin: 30px 20px 12px; }
 .dhead.first { margin-top: 22px; }
-.dhl { font-family: var(--fd); font-size: 21px; letter-spacing: 2px; color: var(--text); }
+.dhl { font-family: var(--fd); font-size: 22px; letter-spacing: 2px; color: var(--text); }
 .dhline { flex: 1; height: 1px; background: var(--border); }
 .ddate { display: flex; align-items: center; gap: 12px; margin: 0 20px 12px; }
-.ddate label { font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; flex-shrink: 0; }
+.ddate label { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; flex-shrink: 0; }
 .ddate input { flex: 1; margin-bottom: 0; }
 .dsupbtn { display: block; width: 100%; padding: 14px 0; border-radius: 10px; border: 2px solid var(--border); background: transparent; font-family: var(--fb); font-weight: 700; font-size: 13px; color: var(--muted); cursor: pointer; transition: all .15s; }
 .dsupbtn.on { border-color: var(--go-dot); color: var(--go); background: var(--go-bg); }

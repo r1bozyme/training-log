@@ -418,7 +418,7 @@ function css() {
     ".kx-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 12px 10px;margin-bottom:12px}" +
     ".kx-hero{border-top:3px solid var(--kc)}" +
     ".kx-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px}" +
-    ".kx-lbl{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}" +
+    ".kx-lbl{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}" +
     ".kx-big{font-family:var(--fd);font-size:40px;line-height:1;color:var(--kc);letter-spacing:1px}" +
     ".kx-d{font-family:var(--fb);font-size:12px;font-weight:700;margin-left:8px;letter-spacing:0}" +
     ".up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--muted)}" +
@@ -434,10 +434,10 @@ function css() {
     ".kx-mini{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--kc);border-radius:10px;padding:8px 9px 6px;min-width:0}" +
     ".kx-mn{font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
     ".kx-mv{display:flex;align-items:baseline;gap:6px;margin:2px 0 3px}.kx-mv b{font:700 16px var(--fb);color:var(--text)}.kx-mv span{font-size:11px;font-weight:700}" +
-    ".kx-eins{font-size:10px;color:var(--muted);height:34px;line-height:34px}" +
-    ".kx-frei{font-size:9px;font-weight:700;letter-spacing:.5px;color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:0 4px;vertical-align:1px}" +
+    ".kx-eins{font-size:11px;color:var(--muted);height:34px;line-height:34px}" +
+    ".kx-frei{font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:0 4px;vertical-align:1px}" +
     ".kx-kopf{display:flex;gap:8px;margin:14px 0 4px}.kx-kopf div{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px;text-align:center}" +
-    ".kx-kopf b{display:block;font:700 18px var(--fb)}.kx-kopf span{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}" +
+    ".kx-kopf b{display:block;font:700 18px var(--fb)}.kx-kopf span{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}" +
     ".kx-kopf i{display:block;font-style:normal;font-size:11px;font-weight:700;margin-top:2px}" +
     ".kx-opt{border-left-style:dashed;opacity:.75}" +
     ".kx-alt{font-size:11px;color:var(--muted);margin-top:6px}" +

@@ -227,12 +227,12 @@ const CSS = `
 .tc { background: var(--surface); border: 2px solid var(--border); border-radius: 12px; padding: 12px 16px; margin: -6px 0 16px; }
 .tc.lauf { border-color: var(--neutral); }
 .tc-k { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.tc-l { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
+.tc-l { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
 .tc-t { font-size: 13px; color: var(--text); margin-top: 3px; }
 .tc-z { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 13px; color: var(--muted); }
 .tc-z button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 16px; cursor: pointer; }
 .tc-z b { color: var(--text); min-width: 18px; text-align: center; }
-.tc-ph { font-family: var(--fd); font-size: 34px; letter-spacing: 2px; color: var(--text); line-height: 1.05; }
+.tc-ph { font-family: var(--fd); font-size: 36px; letter-spacing: 2px; color: var(--text); line-height: 1.05; }
 .tc-ph.hoch { color: var(--go); }
 .tc-rep { font-size: 13px; color: var(--muted); margin-top: 2px; }
 .tc-bar { height: 6px; border-radius: 3px; background: var(--border); margin-top: 10px; overflow: hidden; }

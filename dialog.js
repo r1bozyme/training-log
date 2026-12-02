@@ -31,7 +31,7 @@ var CSS = `
   padding: 10px 20px calc(18px + env(safe-area-inset-bottom)); max-height: 88vh; overflow-y: auto; }
 .ask-sh.in { transform: translate(-50%, 0); }
 .ask-grip { width: 36px; height: 4px; border-radius: 2px; background: var(--border); margin: 0 auto 14px; }
-.ask-t { font-family: var(--fd); font-size: 24px; letter-spacing: 1.5px; line-height: 1.1; color: var(--text); }
+.ask-t { font-family: var(--fd); font-size: 26px; letter-spacing: 1.5px; line-height: 1.1; color: var(--text); }
 .ask-x { font-size: 14px; color: var(--muted); line-height: 1.5; margin-top: 8px; white-space: pre-line; }
 .ask-x b { color: var(--text); }
 .ask-fs { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; }
@@ -39,7 +39,7 @@ var CSS = `
   text-transform: uppercase; margin-bottom: 6px; }
 .ask-row { display: flex; align-items: center; gap: 8px; }
 .ask-in { flex: 1; min-width: 0; padding: 13px 14px; border-radius: 10px; border: 2px solid var(--border);
-  background: var(--bg); font-family: var(--fb); font-size: 17px; font-weight: 600; color: var(--text); outline: none; }
+  background: var(--bg); font-family: var(--fb); font-size: 16px; font-weight: 600; color: var(--text); outline: none; }
 .ask-in:focus { border-color: var(--text); background: var(--surface); }
 .ask-in.bad { border-color: var(--legs); }
 .ask-su { font-size: 13px; font-weight: 600; color: var(--muted); flex-shrink: 0; min-width: 28px; }
@@ -48,7 +48,7 @@ var CSS = `
 .ask-st:active { background: var(--bg); }
 .ask-bs { display: flex; gap: 10px; margin-top: 20px; }
 .ask-b { flex: 1; padding: 15px 0; border-radius: 12px; border: 2px solid var(--border); background: var(--surface);
-  font-family: var(--fb); font-weight: 700; font-size: 15px; color: var(--muted); cursor: pointer; }
+  font-family: var(--fb); font-weight: 700; font-size: 16px; color: var(--muted); cursor: pointer; }
 .ask-b.ok { background: var(--neutral); border-color: var(--neutral); color: var(--on-neutral); }
 .ask-b.ok.danger { background: var(--legs); border-color: var(--legs); }
 .ask-b:disabled { opacity: .35; cursor: default; }

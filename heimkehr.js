@@ -201,7 +201,7 @@ var CSS = `
 .hk-top { display: flex; align-items: center; gap: 10px; }
 .hk-main { flex: 1; min-width: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .hk-lbl { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--blue); }
-.hk-zeit { font-family: var(--fd); font-size: 30px; letter-spacing: 1px; line-height: 1.05; color: var(--text); }
+.hk-zeit { font-family: var(--fd); font-size: 36px; letter-spacing: 1px; line-height: 1.05; color: var(--text); }
 .hk-zeit small { font-family: var(--fb); font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--muted); margin-left: 6px; }
 .hk-sub { font-size: 12px; color: var(--muted); line-height: 1.4; }
 .hk-b { flex-shrink: 0; border: 2px solid var(--blue-bd); background: var(--surface); color: var(--blue);

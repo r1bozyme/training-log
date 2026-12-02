@@ -720,7 +720,7 @@ function renderHist() {
       <div class="pgh-w">${e.gewicht ? String(e.gewicht).replace(".", ",") + " kg" : "–"}${studioTag(e)}</div>
       <div class="pgh-s">${s.join(" / ") || "–"}${s.length ? ` <span>Σ ${sum}</span>` : ""}${e.notiz ? `<div class="pgh-n">${escA(e.notiz)}</div>` : ""}</div>
       ${e.erhoehen ? '<span class="ubdg">↑</span>' : ""}
-      <button class="dbtn" onclick="startEdit(${e.id})" style="font-size:15px">✎</button>
+      <button class="dbtn" onclick="startEdit(${e.id})" style="font-size:16px">✎</button>
     </div>`;
   }).join("");
   cont.innerHTML = `<div class="pgh">
@@ -782,7 +782,7 @@ const CSS = `
 .pgb.warn { border-color: var(--warn-bd); background: var(--warn-bg); }
 .pgb.lock { border-style: dashed; }
 .pgb.done { border-color: var(--blue-bd); background: var(--blue-bg); }
-.pgb-l { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
+.pgb-l { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
 .pgb-v { font-size: 14px; font-weight: 700; color: var(--text); margin-top: 3px; }
 .pgb.hit .pgb-v  { color: var(--go); }
 .pgb.warn .pgb-v { color: var(--warn-tx); }
@@ -791,36 +791,36 @@ const CSS = `
 .pgb-bar { height: 5px; border-radius: 3px; background: var(--border); margin-top: 9px; overflow: hidden; }
 .pgb-bar i { display: block; height: 100%; background: var(--text); border-radius: 3px; transition: width .25s; }
 .pgb.hit .pgb-bar i { background: var(--go); }
-.pgb-h { font-size: 11.5px; color: var(--muted); line-height: 1.55; margin-top: 8px; }
+.pgb-h { font-size: 12px; color: var(--muted); line-height: 1.55; margin-top: 8px; }
 .pgb-h strong { color: var(--text); font-weight: 700; }
 .pgo { margin: 16px 20px 0; padding: 14px; background: var(--go-bg); border: 1px solid var(--go-bd); border-radius: 10px; }
-.pgo-h { font-family: var(--fd); font-size: 15px; letter-spacing: 2px; color: var(--go); margin-bottom: 10px; }
+.pgo-h { font-family: var(--fd); font-size: 16px; letter-spacing: 2px; color: var(--go); margin-bottom: 10px; }
 .pgo-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--go-line); }
 .pgo-row:last-of-type { border-bottom: none; }
 .pgo-i { flex: 1; min-width: 0; }
-.pgo-n { font-size: 13.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pgo-n { font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pgo-o { margin-top: 2px; }
 .pgo-o .st-tag { margin-left: 0; white-space: normal; }
 .pgo-m { font-size: 11px; color: var(--go-tx); margin-top: 1px; }
 .pgo-z { font-size: 13px; font-weight: 700; color: var(--go); flex-shrink: 0; }
 .pgo-f { font-size: 11px; color: var(--go-tx); line-height: 1.5; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--go-line); }
 .pgo-f strong { color: var(--go); }
-.pgo-t { display: inline-block; font-size: 9.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; padding: 1px 6px; border-radius: 8px; border: 1px solid var(--go-bd); color: var(--go); margin-left: 4px; }
+.pgo-t { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; padding: 1px 6px; border-radius: 8px; border: 1px solid var(--go-bd); color: var(--go); margin-left: 4px; }
 .pgo-t.m { border-color: var(--text); color: var(--text); }
 .pgh-sel { display: flex; gap: 8px; align-items: center; margin: 10px 20px 0; }
 .pgh-sel select { flex: 1; margin-bottom: 0 !important; font-size: 13px !important; padding: 11px 12px !important; }
-.pgh-x { flex: 0 0 40px; height: 40px; border-radius: 8px; border: 1.5px solid var(--border); background: transparent; font-size: 18px; color: var(--muted); cursor: pointer; }
+.pgh-x { flex: 0 0 40px; height: 40px; border-radius: 8px; border: 1.5px solid var(--border); background: transparent; font-size: 16px; color: var(--muted); cursor: pointer; }
 .pgh { margin: 14px 20px 0; padding: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
-.pgh-h { font-family: var(--fd); font-size: 17px; letter-spacing: 1.5px; color: var(--text); }
-.pgh-m { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+.pgh-h { font-family: var(--fd); font-size: 16px; letter-spacing: 1.5px; color: var(--text); }
+.pgh-m { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
 .pgh-svg { width: 100%; height: auto; margin-top: 10px; display: block; }
 .pgh-svg .ax { stroke: var(--border); stroke-width: 1; }
 .pgh-svg .ln { fill: none; stroke: var(--text); stroke-width: 2; stroke-linejoin: round; }
 .pgh-svg .dt circle { fill: var(--kf, var(--text)); }
-.pgh-svg text { font-size: 9px; fill: var(--muted); font-family: var(--fb); }
+.pgh-svg text { font-size: 11px; fill: var(--muted); font-family: var(--fb); }
 .pgh-list { margin-top: 10px; }
 .pgh-ch { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.pgh-c { font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 14px; border: 1.5px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; }
+.pgh-c { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 14px; border: 1.5px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; }
 .pgh-c.on { border-color: var(--stf, var(--text)); color: var(--stf, var(--text)); }
 .pgh-row { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
 .pgh-d { flex: 0 0 44px; font-size: 12px; font-weight: 700; color: var(--muted); padding-top: 2px; }

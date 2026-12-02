@@ -253,8 +253,8 @@ function body(ou) {
   var rowsH = ph.map(function (p) {
     var a = p.ok, ohne = a.filter(function (n) { return !n.abends; });
     var hr = avg(a, function (n) { return n.hr; }), t = avg(a, function (n) { return n.temp; }), z = avg(a, function (n) { return n.kcal; });
-    var oA = ohne.length && ohne.length < a.length ? '<div style="font-size:10px;color:var(--muted)">o. A. ' + f1(avg(ohne, function (n) { return n.hr; })) + '</div>' : '';
-    return '<div><b>' + (p.goal ? kc(p.goal) : "?") + '</b><div style="font-size:10px;color:var(--muted)">' + dm(addDays(p.von, 1)) + '–' + dm(addDays(p.bis, 1)) + '</div></div>'
+    var oA = ohne.length && ohne.length < a.length ? '<div style="font-size:11px;color:var(--muted)">o. A. ' + f1(avg(ohne, function (n) { return n.hr; })) + '</div>' : '';
+    return '<div><b>' + (p.goal ? kc(p.goal) : "?") + '</b><div style="font-size:11px;color:var(--muted)">' + dm(addDays(p.von, 1)) + '–' + dm(addDays(p.bis, 1)) + '</div></div>'
       + '<div ' + td + '>' + a.length + ' / ' + p.all.length + '</div>'
       + '<div ' + td + '>' + (a.length ? kc(z) : "–") + '</div>'
       + '<div ' + td + '><b>' + (a.length ? f1(hr) : "–") + '</b>' + oA + '</div>'
