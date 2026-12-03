@@ -28,6 +28,9 @@
    - SPEICHERN klebt unten über der Leiste und zeigt „2 / 4 Sätze“.
      02.12.: Dock – läuft die Pause, steht sie kompakt links neben
      SPEICHERN (Zeit + ■ Stopp, +30); die Karte klebt nicht mehr oben.
+     03.12.: Während die Pause läuft, ist die Karte unter den Sätzen
+     ausgeblendet (sonst stand die Zeit doppelt da); gestoppt oder
+     abgelaufen („done“) erscheint sie wieder.
      Nach dem Speichern wird der Knopf selbst ~1,5 s grün „GESPEICHERT ✓“
      (window.szGespeichert, aufgerufen aus saveEntry) – keine Meldung mehr.
 
@@ -94,6 +97,7 @@ var CSS = [
   ".sz-acts { display:flex; gap:8px; margin-bottom:12px; }",
   ".sz-act { flex:1; min-height:44px; border-radius:12px; border:1.5px dashed var(--border); background:transparent; color:var(--text-2); font-family:var(--fb); font-size:13px; font-weight:600; cursor:pointer; }",
   ".sz-act.on { border-style:solid; border-color:var(--go-bd); background:var(--go-bg); color:var(--go); }",
+  ".sz-mit-dock #timer-wrap.running { display:none; }",
   ".sz-dock { position:sticky; bottom:calc(86px + var(--sb)); z-index:4; display:flex; gap:8px; align-items:stretch; margin-bottom:8px; }",
   ".sz-dock #save-btn { flex:1; min-width:0; margin:0; white-space:nowrap; }",
   ".sz-dock.an #save-btn { letter-spacing:2px; padding-left:8px; padding-right:8px; }",
@@ -175,7 +179,8 @@ function build() {
 
   /* Dock (02.12.): SPEICHERN klebt unten; läuft die Pause, steht sie
      kompakt links daneben (Zeit + ■ = Stopp, +30). Die Timer-Karte unter
-     den Sätzen bleibt, klebt aber nicht mehr oben (verdeckte Knöpfe). */
+     den Sätzen klebt nicht mehr oben (verdeckte Knöpfe) und ist seit
+     03.12. ausgeblendet, solange die Pause läuft (Klasse sz-mit-dock). */
   var sb0 = $("save-btn");
   if (sb0) {
     var dock = document.createElement("div");
@@ -184,6 +189,7 @@ function build() {
       + '<button type="button" class="sz-d30" id="sz-d30" hidden aria-label="Pause 30 Sekunden länger">+30</button>';
     sb0.parentNode.insertBefore(dock, sb0);
     dock.appendChild(sb0);
+    var va = $("view-add"); if (va) va.classList.add("sz-mit-dock");
     $("sz-mini").addEventListener("click", function () { if (typeof toggleTimer === "function") toggleTimer(); });
     $("sz-d30").addEventListener("click", function () { if (window.pgTimerPlus) window.pgTimerPlus(30); });
     if (tw && window.MutationObserver) new MutationObserver(dockSync).observe(tw, { attributes: true, childList: true, subtree: true, characterData: true });
