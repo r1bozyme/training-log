@@ -243,6 +243,12 @@ var PRODUKTE = [
   { id:"paprika", n:"Paprika rot",                    g:"Obst/Gem.", ref:100, unit:"g",      kcal:31,  kh:6.0,  f:0.3,  p:1.0,  std:150, chk:1 },
   { id:"passata", n:"Passata",                        g:"Obst/Gem.", ref:100, unit:"g",      kcal:35,  kh:6,    f:0.2,  p:1.3,  std:200 },
 
+  /* 04.12.: Hofpfisterei Öko-Nussschnecke, Produktinformation des
+     Herstellers (PI-5659-FIL-02): 422 kcal / 48 g KH / 21 g F / 7,8 g P
+     je 100 g, Sollgewicht 110 g pro Stück. Je 100 g geführt, weil die
+     Stücke schwanken (04.12.: 118 g) – Vorschlag 110 g, sonst wiegen. */
+  { id:"nussschn",n:"Öko-Nussschnecke (Hofpfisterei)", g:"Süßes & Snacks", ref:100, unit:"g", kcal:422, kh:48, f:21, p:7.8, std:110 },
+
   /* 03.11.: Schätzposten für den Reise-Modus (reise.js). Bewusst grob –
      Tage damit sind ohnehin „Reise“ und fallen aus der Energiebilanz.
      Werte über ✎ anpassbar, falls sich ein typischer Wert herausstellt. */
