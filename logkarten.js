@@ -123,7 +123,7 @@ function datenBox() {
     box.id = "lk-daten";
     box.innerHTML = '<div class="dhead"><div class="dhl">DATEN</div><div class="dhline"></div></div>' +
       '<div id="lk-sync"></div>' +
-      '<div class="lk-card lk-x"><button type="button" class="lk-hd" onclick="tlLogKarten.daten()"><span class="lk-m" style="flex:1">CSV-Export &amp; Erinnerungen</span><span class="lk-c"></span></button>' +
+      '<div class="lk-card lk-x"><button type="button" class="lk-hd" onclick="tlLogKarten.daten()"><span class="lk-m" style="flex:1">Export, Erinnerungen &amp; Siebträger</span><span class="lk-c"></span></button>' +
       '<div class="lk-xin"></div></div>';
     view.appendChild(box);
   }

@@ -13,7 +13,7 @@ kopiere den Code nicht blind.
 
 **Pflege:** Wird hier ein Muster neu gebaut oder geändert, das sich übertragen
 lässt, kommt es im selben Arbeitsgang hier rein bzw. wird hier aktualisiert.
-Zuletzt aktualisiert: 21.11.2026 (Nachtmodus, aus dem Finanz-Cockpit, in training-log umgesetzt).
+Zuletzt aktualisiert: 07.12.2026 (Smart-Home per Webhook mit Minimalrecht).
 
 ---
 
@@ -209,6 +209,39 @@ Zuletzt aktualisiert: 21.11.2026 (Nachtmodus, aus dem Finanz-Cockpit, in trainin
   - CSV: Dezimalkomma und Freitext richtig maskieren, sonst zerfallen die
     Spalten.
 - **Code:** `sync.js`
+
+### Smart-Home per Webhook mit Minimalrecht
+- **Problem:** Die App soll ein Gerät zu Hause schalten (hier: Siebträger
+  vorheizen), ohne einen Home-Assistant-Zugangstoken zu kennen, der das
+  ganze Haus steuern könnte.
+- **Lösung:** Home Assistant bekommt eine Automation mit Auslöser
+  *Webhook*. Die App kennt nur die Webhook-ID und schickt
+  `POST …/api/webhook/<id>?aktion=an` mit `mode: "no-cors"`,
+  `Content-Type: text/plain` und dem Text `{"aktion":"an"}`. Alles Weitere
+  (Schalten, Auto-Aus, Rückmeldung als Push aufs Handy) entscheidet Home
+  Assistant. Die App zeigt nur „Gesendet“ bzw. bei Netzfehler
+  „Heimserver nicht erreichbar“.
+- **Warum so:** Die Webhook-ID kann nur genau diese eine Automation
+  auslösen (Minimalrecht). `no-cors` mit `text/plain` ist eine „einfache“
+  Anfrage ohne Preflight, der Server braucht also keine CORS-Kopfzeilen.
+  Erreichbar ist er nur im Tailnet (Tailscale), nicht öffentlich.
+- **Stolperfallen:**
+  - Die Antwort ist undurchsichtig (`opaque`): Status und Inhalt sind nicht
+    lesbar. Erfolg heißt nur „Netz ging“. Die echte Bestätigung muss vom
+    Server kommen (Push).
+  - Bei `no-cors` sind nur einfache Kopfzeilen erlaubt, `application/json`
+    geht nicht. Home Assistant füllt `trigger.json` aber nur bei einem
+    JSON-Content-Type. Deshalb die Aktion zusätzlich als Query-Parameter
+    senden; in der Automation `trigger.query.aktion` auswerten.
+  - Die Webhook-ID ist ein Geheimnis: nur auf dem Gerät (eigener Key,
+    hier `tl-ha-kaffee`), nie im Code, nie im Backup (nicht in
+    `DATA_KEYS`).
+  - Ohne Zeitlimit hängt `fetch` bei abgeschaltetem Tailscale lange:
+    AbortController mit ca. 8 s.
+  - Chrome fragt beim ersten Aufruf evtl. nach Zugriff auf „Geräte im
+    lokalen Netzwerk“ (Local Network Access): erlauben.
+  - Doppel-Tipp abfangen (Knopf 2 s sperren).
+- **Code:** `kaffee.js`, Knopf auch in `abschluss.js`
 
 ### Abgleich beim Start
 - Etwa 6 s nach dem Start (höchstens alle 6 h) werden die letzten 7 Tage mit

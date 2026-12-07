@@ -17,6 +17,8 @@
      ↑ wo die Summe der Wdh die Schwelle erreicht (pgInfo, progress.js)
      oder ↑ manuell gesetzt ist. Heute zusätzlich „Zu Hause ca. …“ aus
      Fahrzeit + Nachlauf der Heimkehr-Prognose (heimkehr.js) mit Teilen.
+   - 07.12.: Heute zusätzlich „☕ Siebträger an“ (kaffee.js, Home-Assistant-
+     Webhook auf dem Heimserver).
    - Vollbild-Ebene über der Ansicht; Zurück-Geste schließt nur sie
      (tlBackLayer, back.js).
    Liest tl-e über loadEntries (index.html). Keine eigenen Storage-Keys.
@@ -130,6 +132,7 @@ var CSS = [
   ".ab-home { flex:1; min-height:52px; border-radius:12px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-family:var(--fb); font-size:14px; font-weight:700; cursor:pointer; }",
   ".ab-ok { min-width:100px; min-height:52px; border-radius:12px; border:none; background:var(--neutral); color:var(--on-neutral); font-family:var(--fd); font-size:16px; letter-spacing:2px; cursor:pointer; flex:1; }",
   ".ab-home + .ab-ok { flex:0 0 100px; }",
+  ".ab-kf { width:100%; min-height:48px; border-radius:12px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-family:var(--fb); font-size:14px; font-weight:700; cursor:pointer; }",
   "#ab-end { width:100%; min-height:48px; margin:0 0 12px; border-radius:12px; border:1.5px solid var(--go-bd); background:var(--go-bg); color:var(--go); font-family:var(--fb); font-size:14px; font-weight:700; cursor:pointer; }",
   ".lk-ab { display:block; width:100%; min-height:44px; margin-top:4px; border:none; border-top:1px solid var(--border); background:transparent; color:var(--text-2); font-family:var(--fb); font-size:13px; font-weight:600; text-align:left; cursor:pointer; }"
 ].join("\n");
@@ -166,7 +169,9 @@ function html(A, uhr) {
       + '<div class="ab-p ' + z.art + '" title="' + esc(titel) + '">' + p + '</div>'
       + '<div class="ab-up">' + (z.up ? '<span class="ubdg">↑</span>' : '') + '</div></div>';
   });
-  h += '</div><div class="ab-acts">'
+  h += '</div>';
+  if (A.d === heute() && window.tlKaffee) h += window.tlKaffee.knopf("ab-kf");   // 07.12.: Siebträger (kaffee.js)
+  h += '<div class="ab-acts">'
     + (uhr ? '<button type="button" class="ab-home" onclick="tlAbschluss.teilen(\'' + uhr + '\')">Zu Hause ca. ' + uhr + ' · Teilen</button>' : '')
     + '<button type="button" class="ab-ok" onclick="tlAbschluss.close()">FERTIG</button></div></div>';
   return h;
