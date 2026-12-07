@@ -216,23 +216,23 @@ Zuletzt aktualisiert: 07.12.2026 (Smart-Home per Webhook mit Minimalrecht).
   ganze Haus steuern könnte.
 - **Lösung:** Home Assistant bekommt eine Automation mit Auslöser
   *Webhook*. Die App kennt nur die Webhook-ID und schickt
-  `POST …/api/webhook/<id>?aktion=an` mit `mode: "no-cors"`,
-  `Content-Type: text/plain` und dem Text `{"aktion":"an"}`. Alles Weitere
+  `POST …/api/webhook/<id>?aktion=an` ohne Inhalt mit `mode: "no-cors"`;
+  die Automation liest `trigger.query.aktion`. Alles Weitere
   (Schalten, Auto-Aus, Rückmeldung als Push aufs Handy) entscheidet Home
   Assistant. Die App zeigt nur „Gesendet“ bzw. bei Netzfehler
   „Heimserver nicht erreichbar“.
 - **Warum so:** Die Webhook-ID kann nur genau diese eine Automation
-  auslösen (Minimalrecht). `no-cors` mit `text/plain` ist eine „einfache“
+  auslösen (Minimalrecht). Ein `no-cors`-POST ohne eigene Kopfzeilen ist eine „einfache“
   Anfrage ohne Preflight, der Server braucht also keine CORS-Kopfzeilen.
   Erreichbar ist er nur im Tailnet (Tailscale), nicht öffentlich.
 - **Stolperfallen:**
   - Die Antwort ist undurchsichtig (`opaque`): Status und Inhalt sind nicht
     lesbar. Erfolg heißt nur „Netz ging“. Die echte Bestätigung muss vom
     Server kommen (Push).
-  - Bei `no-cors` sind nur einfache Kopfzeilen erlaubt, `application/json`
-    geht nicht. Home Assistant füllt `trigger.json` aber nur bei einem
-    JSON-Content-Type. Deshalb die Aktion zusätzlich als Query-Parameter
-    senden; in der Automation `trigger.query.aktion` auswerten.
+  - Kein JSON-Text: Bei `no-cors` ist `Content-Type: application/json`
+    nicht erlaubt, und Home Assistant füllt `trigger.json` nur bei einem
+    JSON-Content-Type. Die Aktion gehört deshalb in die Adresse
+    (`trigger.query`).
   - Die Webhook-ID ist ein Geheimnis: nur auf dem Gerät (eigener Key,
     hier `tl-ha-kaffee`), nie im Code, nie im Backup (nicht in
     `DATA_KEYS`).

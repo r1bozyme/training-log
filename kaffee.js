@@ -11,15 +11,14 @@
      „Export, Erinnerungen & Siebträger“ eintragen. Liegt NUR auf dem
      Gerät unter localStorage "tl-ha-kaffee", nicht in sync.js/DATA_KEYS
      (also nicht im Backup) und nie im Code – wie tl-ak (label.js).
-   - Anfrage: POST mit mode "no-cors" und Content-Type text/plain (kein
-     Preflight, der Heimserver braucht keine CORS-Kopfzeilen). Die
+   - Anfrage: POST ohne Inhalt mit mode "no-cors" (einfache Anfrage,
+     kein Preflight, der Heimserver braucht keine CORS-Kopfzeilen). Die
      Antwort ist dadurch undurchsichtig: Die App sieht nur „Netz ging“
      („Gesendet“) oder „Netzfehler“ („Heimserver nicht erreichbar“,
      z. B. Tailscale aus). Zeitlimit 8 s.
-   - Die Aktion steht doppelt in der Anfrage: im Text {"aktion":"an"}
-     und als ?aktion=an. Hintergrund: Home Assistant füllt trigger.json
-     nur bei Content-Type …json, den no-cors nicht erlaubt; trigger.query
-     kommt immer an.
+   - Die Aktion steht nur in der Adresse: ?aktion=an bzw. ?aktion=aus,
+     in Home Assistant als trigger.query.aktion. (Ein JSON-Text käme bei
+     no-cors nicht als trigger.json an – 07.12. entfernt.)
    - Chrome fragt beim ersten Aufruf evtl. nach „Geräten im lokalen
      Netzwerk“ – erlauben.
 
@@ -76,8 +75,6 @@ function senden(aktion) {
   var t = setTimeout(function () { if (ctl) ctl.abort(); }, LIMIT_MS);
   fetch(BASE + encodeURIComponent(w) + "?aktion=" + aktion, {
     method: "POST", mode: "no-cors", cache: "no-store",
-    headers: { "Content-Type": "text/plain" },
-    body: JSON.stringify({ aktion: aktion }),
     signal: ctl ? ctl.signal : undefined
   }).then(function () {
     flash(aktion === "an" ? "☕ Gesendet – Rückmeldung kommt als Push" : "Gesendet: Siebträger aus");
