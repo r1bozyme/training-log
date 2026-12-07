@@ -19,6 +19,9 @@ Trainingsplan und Entscheidungen stehen nicht hier (siehe „Quellen“).
   das Ereignis `tl:view` (`e.detail.view`) und umschließen showView nie.
 - `nav.js` zeichnet die untere Leiste (Training / Ernährung / Körper)
   und die Chips. `back.js` übernimmt die Android-Zurück-Geste.
+- `druck.js` gibt jedem antippbaren Element eine Drück-Rückmeldung.
+  Neue Knöpfe brauchen keine eigene `:active`-Regel; Ausnahme per
+  `data-nodruck`.
 - `diag.js` schreibt ungefangene Fehler nach `tl-err` (Karte „Diagnose“
   im Werte-Tab).
 - `sync.js`: Backup (`backup.json`) und CSV-Export in das separate Repo

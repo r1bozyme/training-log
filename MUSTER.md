@@ -13,7 +13,7 @@ kopiere den Code nicht blind.
 
 **Pflege:** Wird hier ein Muster neu gebaut oder geändert, das sich übertragen
 lässt, kommt es im selben Arbeitsgang hier rein bzw. wird hier aktualisiert.
-Zuletzt aktualisiert: 07.12.2026 (Smart-Home per Webhook mit Minimalrecht).
+Zuletzt aktualisiert: 07.12.2026 (Drück-Rückmeldung für alle Knöpfe).
 
 ---
 
@@ -346,6 +346,21 @@ Zuletzt aktualisiert: 07.12.2026 (Smart-Home per Webhook mit Minimalrecht).
   Element `position: relative`. Bei Nachbarn gewinnt der spätere – reicht.
 - Stufen: Schrift 11 (nur Legenden) · 12 · 13 · 14 · 16 · 22 · 26 · 36,
   große Kennzahlen 40+; Radien 4 · 8 · 12 · 16 · rund (Karten 12, innen 8).
+
+### Drück-Rückmeldung für alle Knöpfe (07.12.)
+- **Problem:** `-webkit-tap-highlight-color: transparent` schaltet das
+  Android-Highlight ab, aber nur wenige Knöpfe hatten eine `:active`-Regel.
+  Beim Tippen passierte sichtbar nichts. Reines `:active` hilft auch nicht
+  zuverlässig: Bei einem schnellen Tipp ist es kürzer als ein Frame sichtbar.
+- **Lösung:** ein Zuhörer am `document` (pointerdown/-up/-cancel, capture,
+  passive) setzt `.tl-pressed` auf das nächste antippbare Element
+  (`button, a[href], [onclick], [role=button], …`): Opacity .7 plus leichte
+  Verkleinerung, Mindest-Sichtdauer 120 ms. Nur transform/opacity, keine Farbe.
+- **Stolperfallen:** Größe beachten (kleine Knöpfe scale .96, breite .985,
+  ganze Karten nur Opacity). Elemente mit eigenem `transform` (schwebende
+  Knöpfe mit translate) nur Opacity, sonst springen sie. Scrollen bricht ab
+  (pointercancel bzw. > 10 px Bewegung). Ausnahme per `data-nodruck`.
+- **Code:** `druck.js`.
 
 ### Eigene Dialoge statt confirm/prompt/alert
 - Bottom-Sheet mit Promises: `tlAsk.confirm`, `.alert`, `.form`, `.typed`
