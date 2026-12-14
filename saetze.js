@@ -21,6 +21,8 @@
      die folgenden offenen Sätze den Wert; beim Speichern kommt ein
      Vermerk wie „S3–S4: 90 kg“ in die Notiz. Export, Progression und
      Kraftindex bleiben unverändert (Summe zählt diese Sätze voll mit).
+     14.12.: Die Spalte „zuletzt“ liest diesen Vermerk wieder aus
+     (kgLetzt), statt für alle Sätze das Übungsgewicht zu zeigen.
    - PAUSE: Timer steht direkt unter den Sätzen (klebt seit 02.12. nicht mehr),
      Knopf +30 (pgTimerPlus). Der Tempo-Coach (tempo.js) zieht mit.
    - NOTIZ / ↑ ERHÖHEN: kleine Knöpfe statt Feld und Schalter; die Notiz
@@ -283,7 +285,8 @@ function render() {
   for (var i = 0; i < N; i++) {
     var f = $("f-s" + (i + 1)), v = f ? f.value : "";
     var prev = last ? last["s" + (i + 1)] : "";
-    var pk = last && last.gewicht ? kgTxt(last.gewicht) + " × " + (prev || "–") : (prev ? prev + " Wdh" : "–");
+    var lk = last ? kgLetzt(last, i) : null;
+    var pk = lk !== null ? kgTxt(lk) + " × " + (prev || "–") : (prev ? prev + " Wdh" : "–");
     var k = kgOf(i), anders = i > 0 && num(k) !== null && num(k) !== num($("f-gew").value);
     if (num(v) !== null) summe += num(v);
     if (done[i]) nOk++;
@@ -330,6 +333,19 @@ function dockSync() {
     var h = esc(t) + "<i>■</i>";
     if (mini.innerHTML !== h) mini.innerHTML = h;
   }
+}
+
+/* Gewicht von Satz i (0-basiert) im letzten Training: Übungsgewicht,
+   außer der Notiz-Vermerk „S3: 45 kg“ / „S3–S4: 90 kg“ nennt ein anderes
+   (14.12.: Spalte „zuletzt“ zeigte sonst das Übungsgewicht für alle Sätze) */
+function kgLetzt(e, i) {
+  var g = num(e.gewicht), re = /S(\d)\s*(?:[–-]\s*S(\d))?\s*:\s*(\d+(?:[.,]\d+)?)\s*kg/g, m;
+  var t = String(e.notiz || "");
+  while ((m = re.exec(t))) {
+    var a = +m[1], b = m[2] ? +m[2] : a;
+    if (i + 1 >= a && i + 1 <= b) return num(m[3]);
+  }
+  return g;
 }
 
 /* Vermerk „S3–S4: 90 kg“ für Sätze mit abweichendem Gewicht */
