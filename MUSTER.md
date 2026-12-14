@@ -13,7 +13,7 @@ kopiere den Code nicht blind.
 
 **Pflege:** Wird hier ein Muster neu gebaut oder geändert, das sich übertragen
 lässt, kommt es im selben Arbeitsgang hier rein bzw. wird hier aktualisiert.
-Zuletzt aktualisiert: 07.12.2026 (Drück-Rückmeldung für alle Knöpfe).
+Zuletzt aktualisiert: 14.12.2026 (Takt vom eigenen Server, nur-lesender Wächter).
 
 ---
 
@@ -242,6 +242,55 @@ Zuletzt aktualisiert: 07.12.2026 (Drück-Rückmeldung für alle Knöpfe).
     lokalen Netzwerk“ (Local Network Access): erlauben.
   - Doppel-Tipp abfangen (Knopf 2 s sperren).
 - **Code:** `kaffee.js`, Knopf auch in `abschluss.js`
+
+### Takt-Anstoß vom eigenen Server, GitHub-Cron als Reserve (14.12.)
+- **Problem:** Geplante GitHub-Actions-Läufe (`schedule`) kommen
+  stundenlang zu spät oder gar nicht; Erinnerungen ohne Verlässlichkeit
+  sind wertlos. Ein externer Cron-Dienst (vorher cron-job.org) braucht
+  einen Token bei einem Dritten.
+- **Lösung:** Der Heimserver (heraklit) stößt den Workflow per
+  `workflow_dispatch` an (`slot=auto`, im gewohnten Rhythmus). Der
+  `schedule` im Workflow bleibt als Reserve stehen. Der Workflow ist
+  idempotent: Er merkt sich, was heute schon erledigt ist (`sent.json`),
+  ein doppelter oder verspäteter Lauf tut also nichts.
+- **Warum so:** Der eigene Server ist pünktlich und unter eigener
+  Kontrolle; fällt er aus, läuft der Dienst über den GitHub-Cron weiter,
+  nur unpünktlicher. Kein Token bei einem Fremddienst.
+- **Stolperfallen:**
+  - Token für den Anstoß: fine-grained, nur dieses eine Repo, nur
+    *Actions: write*. Ablaufdatum in den Kalender.
+  - `concurrency` mit `cancel-in-progress: false`, damit sich Anstoß und
+    Reserve-Cron nicht gegenseitig abbrechen oder doppelt schreiben.
+  - Jeder Lauf kostet Actions-Minuten (privates Repo: 2.000/Monat). Lieber
+    ein gebündelter Lauf als mehrere Workflows.
+  - Umstellung in Etappen: alten Auslöser erst pausieren, nach einer
+    Woche Bilanz löschen.
+  - Geheimnisse (ntfy-Thema, privater VAPID-Schlüssel) nur als Secret,
+    nie in einer Datei im Repo – die Git-Historie vergisst nicht. Nach
+    einem Leck neues Geheimnis anlegen, nicht nur die Datei bereinigen.
+- **Code:** `training-log-data/.github/workflows/reminders.yml` (Kopf),
+  `push/remind.js` (Fenster + `sent.json`); Server-Seite im Heimserver-Projekt
+
+### Nur-lesender Wächter prüft, ob ein Task geschrieben hat (14.12.)
+- **Problem:** Ein Hintergrund-Task (hier der Takt, der `anzeige.json`
+  schreibt) kann still ausfallen – Actions gesperrt, Minuten aufgebraucht,
+  Fehler im Skript. Man merkt es erst, wenn das Display alte Werte zeigt.
+- **Lösung:** Ein zweites System (heraklit) prüft regelmäßig (alle
+  10 min) nur das **Ergebnis**: Ab 01:30 muss `anzeige.json` das Feld
+  `datum` = heute tragen. Sonst meldet es sich. Es liest nur, schreibt nie
+  ins Repo; zusätzlich spiegelt es das Repo nachts (Zweitkopie).
+- **Warum so:** Geprüft wird das, worauf es ankommt (frische Daten),
+  nicht ob ein Lauf grün war – das fängt alle Ursachen ab. Der Wächter
+  ist unabhängig vom überwachten System und kann nichts kaputt machen.
+- **Stolperfallen:**
+  - Ein Datum im Inhalt prüfen, nicht den Commit-Zeitpunkt: Die Datei
+    wird nur bei inhaltlicher Änderung committet.
+  - Frist mit Puffer nach dem Tageswechsel (Ortszeit!) wählen, sonst
+    Fehlalarm kurz nach Mitternacht.
+  - Alarm nur einmal je Ausfall, nicht alle 10 min.
+  - Leserecht reicht: Token nur *Contents: read*.
+- **Code:** Prüfung im Heimserver-Projekt; Vertrag in
+  `training-log-data/DATEN.md` (Externe Leser)
 
 ### Abgleich beim Start
 - Etwa 6 s nach dem Start (höchstens alle 6 h) werden die letzten 7 Tage mit
