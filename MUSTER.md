@@ -13,7 +13,7 @@ kopiere den Code nicht blind.
 
 **Pflege:** Wird hier ein Muster neu gebaut oder geändert, das sich übertragen
 lässt, kommt es im selben Arbeitsgang hier rein bzw. wird hier aktualisiert.
-Zuletzt aktualisiert: 22.12.2026 (Takt vom eigenen Server ohne GitHub-Cron).
+Zuletzt aktualisiert: 22.12.2026 (Takt ohne GitHub-Cron, eigener Runner mit Rückfall).
 
 ---
 
@@ -274,6 +274,35 @@ Zuletzt aktualisiert: 22.12.2026 (Takt vom eigenen Server ohne GitHub-Cron).
     einem Leck neues Geheimnis anlegen, nicht nur die Datei bereinigen.
 - **Code:** `training-log-data/.github/workflows/reminders.yml` (Kopf),
   `push/remind.js` (Fenster + `sent.json`); Server-Seite im Heimserver-Projekt
+
+### Takt auf eigenem Runner mit Rückfall (21.12.)
+- **Problem:** Ein häufiger Takt frisst die Actions-Freiminuten eines
+  privaten Repos. Läufe auf einem Self-hosted Runner kosten keine, aber
+  fest darauf eingestellt steht der Takt, sobald der Runner ausfällt.
+- **Lösung:** Der Anstoßer wählt je Lauf den Runner über eine
+  Workflow-Eingabe:
+  `runs-on: ${{ inputs.runner || vars.TAKT_RUNNER || 'ubuntu-latest' }}`.
+  Ist der Runner-Container gesund, schickt er `runner=heraklit`, sonst
+  `runner=ubuntu-latest` und eine Meldung aufs Handy. Ohne Eingabe
+  (Handstart, `push`) läuft der Job bei GitHub; die Repo-Variable ist
+  vorgesehen, aber nicht angelegt.
+- **Warum so:** Kein zweiter Zeitplan, keine Doppel-Schreiber, Umschalten
+  ohne Commit.
+- **Stolperfallen:**
+  - Reihenfolge: erst die Eingabe im Workflow deklarieren, dann den
+    Anstoßer umstellen. Eine nicht deklarierte Eingabe lehnt GitHub mit
+    HTTP 422 ab.
+  - Der Rückfall deckt nur den Runner ab. Fällt der ganze Server aus,
+    fehlt auch der Anstoß (siehe Takt-Anstoß oben).
+  - Fällt der Runner erst nach der Prüfung aus, wartet der Job in der
+    Schlange. `timeout-minutes` zählt dort noch nicht, und über die
+    `concurrency`-Gruppe warten auch die nächsten Läufe.
+  - Werkzeuge ins Runner-Image einbauen. Ein `apt`-Schritt mit `sudo`
+    taugt nur als Rückfall für GitHub.
+  - Self-hosted Runner nur an private Repos hängen: Bei öffentlichen
+    könnten fremde Pull Requests Code auf dem Server ausführen.
+- **Code:** `training-log-data/.github/workflows/reminders.yml`
+  (`inputs.runner`, `runs-on`); Runner und Anstoßer im Heimserver-Projekt
 
 ### Nur-lesender Wächter prüft, ob ein Task geschrieben hat (14.12.)
 - **Problem:** Ein Hintergrund-Task (hier der Takt, der `anzeige.json`
