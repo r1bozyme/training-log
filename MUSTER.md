@@ -296,7 +296,14 @@ Zuletzt aktualisiert: 22.12.2026 (Takt ohne GitHub-Cron, eigener Runner mit Rüc
     fehlt auch der Anstoß (siehe Takt-Anstoß oben).
   - Fällt der Runner erst nach der Prüfung aus, wartet der Job in der
     Schlange. `timeout-minutes` zählt dort noch nicht, und über die
-    `concurrency`-Gruppe warten auch die nächsten Läufe.
+    `concurrency`-Gruppe warten auch die nächsten Läufe – der Rückfall
+    bliebe bis zu 24 h dahinter hängen. Deshalb bricht der Anstoßer nach
+    3 min in `queued` alle noch nicht gestarteten Läufe ab, laufende nie
+    (Oura-Einmal-Token), und schickt danach 30 min lang den Rückfall.
+  - Grün heißt mit `continue-on-error` nichts: Den ersten Lauf auf dem
+    neuen Runner von Hand starten und das Log lesen (hier fehlten sonst
+    leicht `jq` und `fc-list`). sudo gibt es dort nicht, die Zeitzone
+    bleibt UTC wie bei GitHub.
   - Werkzeuge ins Runner-Image einbauen. Ein `apt`-Schritt mit `sudo`
     taugt nur als Rückfall für GitHub.
   - Self-hosted Runner nur an private Repos hängen: Bei öffentlichen
