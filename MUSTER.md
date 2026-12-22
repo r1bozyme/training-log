@@ -13,7 +13,7 @@ kopiere den Code nicht blind.
 
 **Pflege:** Wird hier ein Muster neu gebaut oder geändert, das sich übertragen
 lässt, kommt es im selben Arbeitsgang hier rein bzw. wird hier aktualisiert.
-Zuletzt aktualisiert: 14.12.2026 (Takt vom eigenen Server, nur-lesender Wächter).
+Zuletzt aktualisiert: 22.12.2026 (Takt vom eigenen Server ohne GitHub-Cron).
 
 ---
 
@@ -243,24 +243,28 @@ Zuletzt aktualisiert: 14.12.2026 (Takt vom eigenen Server, nur-lesender Wächter
   - Doppel-Tipp abfangen (Knopf 2 s sperren).
 - **Code:** `kaffee.js`, Knopf auch in `abschluss.js`
 
-### Takt-Anstoß vom eigenen Server, GitHub-Cron als Reserve (14.12.)
+### Takt-Anstoß vom eigenen Server (14.12., ohne GitHub-Cron seit 21.12.)
 - **Problem:** Geplante GitHub-Actions-Läufe (`schedule`) kommen
   stundenlang zu spät oder gar nicht; Erinnerungen ohne Verlässlichkeit
   sind wertlos. Ein externer Cron-Dienst (vorher cron-job.org) braucht
   einen Token bei einem Dritten.
 - **Lösung:** Der Heimserver (heraklit) stößt den Workflow per
-  `workflow_dispatch` an (`slot=auto`, im gewohnten Rhythmus). Der
-  `schedule` im Workflow bleibt als Reserve stehen. Der Workflow ist
-  idempotent: Er merkt sich, was heute schon erledigt ist (`sent.json`),
-  ein doppelter oder verspäteter Lauf tut also nichts.
+  `workflow_dispatch` an (`slot=auto`, im gewohnten Rhythmus). Er ist der
+  einzige Takt; der `schedule` im Workflow lief bis 21.12. als Reserve mit
+  und ist entfernt. Der Workflow ist idempotent: Er merkt sich, was heute
+  schon erledigt ist (`sent.json`), ein doppelter oder verspäteter Lauf
+  tut also nichts.
 - **Warum so:** Der eigene Server ist pünktlich und unter eigener
-  Kontrolle; fällt er aus, läuft der Dienst über den GitHub-Cron weiter,
-  nur unpünktlicher. Kein Token bei einem Fremddienst.
+  Kontrolle. Kein Token bei einem Fremddienst.
 - **Stolperfallen:**
+  - Ohne Reserve-Cron läuft bei einem Ausfall des Servers **kein** Takt.
+    Den Ausfall muss deshalb ein externer Dienst melden (hier
+    Healthchecks.io, ca. 30 min nach dem ersten ausgebliebenen Anstoß),
+    nicht der Server selbst.
   - Token für den Anstoß: fine-grained, nur dieses eine Repo, nur
     *Actions: write*. Ablaufdatum in den Kalender.
   - `concurrency` mit `cancel-in-progress: false`, damit sich Anstoß und
-    Reserve-Cron nicht gegenseitig abbrechen oder doppelt schreiben.
+    Handstarts nicht gegenseitig abbrechen oder doppelt schreiben.
   - Jeder Lauf kostet Actions-Minuten (privates Repo: 2.000/Monat). Lieber
     ein gebündelter Lauf als mehrere Workflows.
   - Umstellung in Etappen: alten Auslöser erst pausieren, nach einer
