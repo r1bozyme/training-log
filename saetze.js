@@ -23,6 +23,11 @@
      Kraftindex bleiben unverändert (Summe zählt diese Sätze voll mit).
      14.12.: Die Spalte „zuletzt“ liest diesen Vermerk wieder aus
      (kgLetzt), statt für alle Sätze das Übungsgewicht zu zeigen.
+   - ZUSATZSATZ (24.12.): „+ Satz“ unter der letzten Zeile, bis höchstens
+     4 Sätze (S1–S4). Hatte das letzte Training mehr Sätze als der Plan,
+     steht die Zeile gleich da. Für die Schwelle zählen nur die geplanten
+     Sätze (planSaetze in progress.js), der Zusatzsatz steht als „+ 12“
+     daneben und zählt voll in „Sätze pro Muskel“ (muskel.js).
    - PAUSE: Timer steht direkt unter den Sätzen (klebt seit 02.12. nicht mehr),
      Knopf +30 (pgTimerPlus). Der Tempo-Coach (tempo.js) zieht mit.
    - NOTIZ / ↑ ERHÖHEN: kleine Knöpfe statt Feld und Schalter; die Notiz
@@ -47,6 +52,7 @@
 
 var done = [false, false, false, false];
 var kgRow = [null, null, null, null];   // null = folgt Satz 1 (f-gew)
+var extra = 0;                             // per „+ Satz“ ergänzte Zeilen
 var exName = null;
 
 function $(id) { return document.getElementById(id); }
@@ -93,6 +99,8 @@ var CSS = [
   ".sz-sum { display:flex; align-items:center; gap:10px; padding:10px 12px 8px; font-size:13px; font-weight:700; color:var(--text); }",
   ".sz-bar { flex:1; height:6px; border-radius:3px; background:var(--fill-1); overflow:hidden; }",
   ".sz-bar i { display:block; height:100%; background:var(--go); }",
+  ".sz-zus { color:var(--muted); font-weight:600; white-space:nowrap; }",
+  ".sz-dazu { display:block; width:calc(100% - 24px); min-height:44px; margin:4px 12px 0; border:1.5px dashed var(--border); border-radius:8px; background:transparent; color:var(--muted); font-family:var(--fb); font-size:13px; font-weight:600; cursor:pointer; }",
   ".sz-hin { padding:0 12px 6px; font-size:12px; color:var(--muted); }",
   "#timer-wrap { padding:10px 14px; }",
   ".sz-plus { min-width:44px; min-height:44px; margin-right:8px; border:none; border-radius:8px; background:var(--fill-1); color:var(--text); font-family:var(--fb); font-size:13px; font-weight:700; cursor:pointer; }",
@@ -244,14 +252,47 @@ function naechste() {
 }
 
 /* ─── Zeichnen ───────────────────────────────────── */
-function nSaetze(ex) { var n = ex && ex.saetze ? ex.saetze : 4; return Math.max(1, Math.min(4, n)); }
+function nPlan(ex) { var n = ex && ex.saetze ? ex.saetze : 4; return Math.max(1, Math.min(4, n)); }
+/* Sichtbare Zeilen: Plan, per „+ Satz“ ergänzte, schon ausgefüllte und so
+   viele wie beim letzten Mal – höchstens 4 (Datenmodell S1–S4) */
+function nSaetze(info) {
+  var n = Math.min(4, nPlan(info && info.ex) + extra), last = info && info.last;
+  for (var i = n; i < 4; i++) {
+    var f = $("f-s" + (i + 1));
+    if ((f && String(f.value).trim() !== "") || (!editing() && last && num(last["s" + (i + 1)]) > 0)) n = i + 1;
+  }
+  return n;
+}
+function infoJetzt() {
+  var sel = $("f-uebung");
+  return (window.pgInfo && window.pgInfo(sel ? sel.value : "")) || {};
+}
+/* Summe gegen die Schwelle: nur die geplanten Sätze, Zusatzsätze extra */
+function sumHtml(info) {
+  var np = nPlan(info.ex), s = 0, zus = 0, sw = info.schwelle;
+  for (var i = 0; i < 4; i++) {
+    var v = num($("f-s" + (i + 1)) && $("f-s" + (i + 1)).value);
+    if (v !== null) { if (i < np) s += v; else zus += v; }
+  }
+  return (sw ? '<div class="sz-bar"><i style="width:' + Math.min(100, Math.round(s / sw * 100)) + '%"></i></div>Summe ' + s + ' / ' + sw : 'Summe ' + s + ' Wdh') +
+    (zus ? '<span class="sz-zus">+ ' + zus + '</span>' : '');
+}
+function satzDazu() {
+  var N = nSaetze(infoJetzt());
+  if (N >= 4) return;
+  var pause = done[N - 1], tw = $("timer-wrap");
+  extra++;
+  render();
+  /* Satz davor schon abgehakt: Pause startet jetzt, falls keine läuft */
+  if (pause && !(tw && tw.classList.contains("running")) && typeof window.startTimer === "function") window.startTimer();
+}
 function kgOf(i) { return kgRow[i] !== null ? kgRow[i] : ($("f-gew") ? $("f-gew").value : ""); }
 
 function render() {
   if (!build()) return;
   var sel = $("f-uebung"), name = sel ? sel.value : "";
   var info = window.pgInfo ? window.pgInfo(name) : { ex: null, st: null, schwelle: null, last: null, up: false };
-  var ex = info.ex, last = info.last, N = nSaetze(ex);
+  var ex = info.ex, last = info.last, N = nSaetze(info);
 
   /* Position im Plan */
   if (sel) {
@@ -281,14 +322,13 @@ function render() {
 
   /* Sätze */
   var h = '<div class="sz-r sz-h"><span>SATZ</span><span>ZULETZT</span><span style="text-align:center">KG</span><span style="text-align:center">WDH</span><span></span></div>';
-  var summe = 0, nOk = 0;
+  var nOk = 0;
   for (var i = 0; i < N; i++) {
     var f = $("f-s" + (i + 1)), v = f ? f.value : "";
     var prev = last ? last["s" + (i + 1)] : "";
     var lk = last ? kgLetzt(last, i) : null;
     var pk = lk !== null ? kgTxt(lk) + " × " + (prev || "–") : (prev ? prev + " Wdh" : "–");
     var k = kgOf(i), anders = i > 0 && num(k) !== null && num(k) !== num($("f-gew").value);
-    if (num(v) !== null) summe += num(v);
     if (done[i]) nOk++;
     h += '<div class="sz-r' + (done[i] ? ' ok' : '') + '">'
       + '<span class="sz-n">' + (i + 1) + '</span><span class="sz-p">' + esc(pk) + '</span>'
@@ -296,8 +336,8 @@ function render() {
       + '<input type="number" inputmode="numeric" aria-label="Wiederholungen Satz ' + (i + 1) + '" data-w="' + i + '" placeholder="' + esc(prev || "–") + '" value="' + esc(v) + '">'
       + '<button type="button" class="sz-ck" data-c="' + i + '" aria-label="Satz ' + (i + 1) + ' erledigt" aria-pressed="' + done[i] + '"><svg viewBox="0 0 20 20"><path d="M5 10.5l3.2 3.2L15 7"/></svg></button></div>';
   }
-  var sw = info.schwelle;
-  h += '<div class="sz-sum">' + (sw ? '<div class="sz-bar"><i style="width:' + Math.min(100, Math.round(summe / sw * 100)) + '%"></i></div>Summe ' + summe + ' / ' + sw : 'Summe ' + summe + ' Wdh') + '</div>';
+  if (N < 4) h += '<button type="button" class="sz-dazu" data-dazu="1">+ Satz</button>';
+  h += '<div class="sz-sum">' + sumHtml(info) + '</div>';
   var verm = vermerk(N);
   if (verm) h += '<div class="sz-hin">Wird als Notiz vermerkt: ' + esc(verm) + '</div>';
   $("sz-tab").innerHTML = h;
@@ -387,13 +427,11 @@ function onInput(e) {
 function onChange(e) { if (e.target.hasAttribute("data-k")) render(); }
 function summeNeu() {
   /* nur Summe und Zähler – Fokus im Feld bleibt */
-  var sel = $("f-uebung"), info = window.pgInfo ? window.pgInfo(sel.value) : {};
-  var N = nSaetze(info.ex), s = 0;
-  for (var i = 0; i < N; i++) { var v = num($("f-s" + (i + 1)) && $("f-s" + (i + 1)).value); if (v !== null) s += v; }
   var el = document.querySelector("#sz-tab .sz-sum");
-  if (el) el.innerHTML = info.schwelle ? '<div class="sz-bar"><i style="width:' + Math.min(100, Math.round(s / info.schwelle * 100)) + '%"></i></div>Summe ' + s + ' / ' + info.schwelle : 'Summe ' + s + ' Wdh';
+  if (el) el.innerHTML = sumHtml(infoJetzt());
 }
 function onClick(e) {
+  if (e.target.closest && e.target.closest("[data-dazu]")) { satzDazu(); return; }
   var b = e.target.closest ? e.target.closest("[data-c]") : null;
   if (!b) return;
   var i = +b.getAttribute("data-c"), f = $("f-s" + (i + 1));
@@ -406,7 +444,7 @@ function onClick(e) {
     f.value = ph;
   }
   done[i] = true;
-  var sel = $("f-uebung"), N = nSaetze(window.pgInfo ? window.pgInfo(sel.value).ex : null);
+  var N = nSaetze(infoJetzt());
   render();
   if (i < N - 1 && typeof window.startTimer === "function") window.startTimer();
 }
@@ -415,6 +453,7 @@ function onClick(e) {
 function frisch() {
   done = [false, false, false, false];
   kgRow = [null, null, null, null];
+  extra = 0;
   if (editing()) for (var i = 0; i < 4; i++) { var f = $("f-s" + (i + 1)); done[i] = !!(f && String(f.value).trim()); }
 }
 
@@ -448,7 +487,7 @@ function hook() {
   var oS = window.saveEntry;
   if (typeof oS === "function") window.saveEntry = function () {
     /* Vermerk für abweichende Gewichte in die Notiz, dann normal speichern */
-    var sel = $("f-uebung"), N = nSaetze(window.pgInfo ? window.pgInfo(sel.value).ex : null);
+    var N = nSaetze(infoJetzt());
     var v = vermerk(N), not = $("f-not");
     if (v && not && String(not.value).indexOf(v) === -1) not.value = (String(not.value).trim() ? String(not.value).trim() + " · " : "") + v;
     return oS.apply(this, arguments);

@@ -179,6 +179,13 @@ function satzListe(e) {
     .filter(function (n) { return !isNaN(n) && n > 0; });
 }
 
+// Für die Schwelle zählen nur die geplanten Sätze (24.12.): Ein Zusatzsatz
+// („+ Satz“, saetze.js) würde sie sonst viel zu früh auslösen.
+function planSaetze(e, ex) {
+  const s = satzListe(e);
+  return ex && ex.saetze ? s.slice(0, ex.saetze) : s;
+}
+
 function kg(n) { return String(n).replace(".", ",") + " kg"; }
 
 // ─── DELOAD (Review 31.10.) ──────────────────────
@@ -287,7 +294,7 @@ function status(ex, key) {
   }
 
   const letzte = treffer[treffer.length - 1];
-  const s      = satzListe(letzte);
+  const s      = planSaetze(letzte, ex);
   const summe  = s.reduce(function (a, b) { return a + b; }, 0);
 
   const base = { schwelle: sw, summe: summe, ziel: ziel, date: letzte.date, saetze: s.length };
@@ -318,7 +325,7 @@ function statusFrei(ex, key) {
   const ziel = Math.round((w + schrittVon(ex, key)) * 100) / 100;
   if (String(letzte.date || "") < isoVor(FENSTER_TAGE))
     return { state: "alt", schwelle: sw, ziel: ziel, date: letzte.date, gewicht: w, frei: true, ort: ort };
-  const s = satzListe(letzte);
+  const s = planSaetze(letzte, ex);
   const summe = s.reduce(function (a, b) { return a + b; }, 0);
   const base = { schwelle: sw, summe: summe, ziel: ziel, date: letzte.date, saetze: s.length, gewicht: w, frei: true, ort: ort };
   if (s.length < ex.saetze) { base.state = "teil"; return base; }

@@ -68,16 +68,18 @@ function auswerten(d) {
        gleichem Gewicht die Summe der Wdh. Mehr Gewicht ist Fortschritt,
        auch wenn dabei Wiederholungen fehlen (kg × Wdh hat das als
        Rückschritt gewertet, 30.11.). */
+    /* Zusatzsätze („+ Satz“, 24.12.) zählen im Volumen, nicht im Vergleich */
+    var info = window.pgInfo ? window.pgInfo(e.uebung) : null;
+    var pn = (info && info.ex && info.ex.saetze) || 4, psum = summe(r.slice(0, pn));
     var art, dkg = null, dwdh = null;
     if (!prev) { art = "neu"; neu++; }
     else {
-      dkg = g - (num(prev.gewicht) || 0); dwdh = sum - summe(reps(prev));
+      dkg = g - (num(prev.gewicht) || 0); dwdh = psum - summe(reps(prev).slice(0, pn));
       var dv = Math.abs(dkg) > 0.01 ? dkg : dwdh;
       if (dv > 0) { art = "besser"; besser++; } else if (dv < 0) { art = "schlechter"; schlechter++; } else { art = "gleich"; gleich++; }
     }
-    var info = window.pgInfo ? window.pgInfo(e.uebung) : null;
     var sw = info && info.schwelle;
-    var up = !!e.erhoehen || (sw && sum >= sw && r.length >= ((info.ex && info.ex.saetze) || r.length));
+    var up = !!e.erhoehen || (sw && psum >= sw && r.length >= ((info.ex && info.ex.saetze) || r.length));
     if (up) hoch++;
     return { n: e.uebung, g: g, r: r, dkg: dkg, dwdh: dwdh, art: art, up: up, prev: prev };
   });
