@@ -46,6 +46,7 @@
 
    Zusammenspiel: hört auf tl:view (view.js), liest loadEntries/PLAN/
    scrubAttr aus index.html bzw. plan.js, tlStudio aus studio.js.
+   Oben im Tab steht die Karte „Sätze pro Muskel“ (muskel.js, 24.12.).
    ═══════════════════════════════════════════════════ */
 (function () {
 "use strict";
@@ -399,6 +400,7 @@ function render() {
   var g = gewaehlt();
   cont.innerHTML = '<div class="kx">' +
     '<div class="kx-head"><div class="kx-h">Stats</div></div>' +
+    (window.tlMuskel ? window.tlMuskel.html() : "") +   // Sätze pro Muskel, alle Studios (24.12.)
     raster(g) + kopf(g) +
     fussnote() + "</div>";
 }
