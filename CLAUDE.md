@@ -70,6 +70,8 @@ Trainingsplan und Entscheidungen stehen nicht hier (siehe „Quellen“).
 3. Vor jedem Push: `python3 test/smoke.py` (Syntax, MODS-Liste,
    Storage-Keys, Headless-Start aller Ansichten). Muss „BESTANDEN“ melden.
    Bei Änderungen an Farben oder am Kopf zusätzlich `python3 test/theme_test.py`.
+   Beide Tests laufen zusätzlich bei jedem Push auf GitHub
+   (`.github/workflows/test.yml`); auf main erst, wenn der Lauf grün ist.
 4. Thomas gibt sein Go, erst dann geht der Branch auf main.
 5. Nach dem Push: Raw-Datei zum Commit abrufen und byte-genau
    vergleichen. GitHub Pages braucht danach bis zu 1–2 Minuten, der
