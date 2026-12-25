@@ -13,7 +13,7 @@ kopiere den Code nicht blind.
 
 **Pflege:** Wird hier ein Muster neu gebaut oder geändert, das sich übertragen
 lässt, kommt es im selben Arbeitsgang hier rein bzw. wird hier aktualisiert.
-Zuletzt aktualisiert: 22.12.2026 (Takt ohne GitHub-Cron, eigener Runner mit Rückfall).
+Zuletzt aktualisiert: 25.12.2026 (Tests automatisch bei jedem Push).
 
 ---
 
@@ -100,7 +100,15 @@ Zuletzt aktualisiert: 22.12.2026 (Takt ohne GitHub-Cron, eigener Runner mit Rüc
     der Abschnitt oben.
   - Gegenprobe gemacht: eingebauter Laufzeitfehler und fremder Key werden
     erkannt.
-- **Wo:** `test/smoke.py`, `CLAUDE.md` (Arbeitsablauf).
+- **Automatisch auf GitHub (25.12.):** `.github/workflows/test.yml` führt
+  Smoke- und Nachtmodus-Test bei jedem Push aus, damit ein vergessener
+  lokaler Lauf auffällt. Nur Leserecht, keine Secrets, Playwright-Version
+  fest eingetragen. Dauert unter einer Minute. **Stolperfalle:** In einem
+  privaten Repo zählt der Lauf auf die Actions-Freiminuten. Der Lauf
+  meldet nur; blockieren kann erst eine Regel auf main (Pflicht-Check
+  `test`).
+- **Wo:** `test/smoke.py`, `.github/workflows/test.yml`, `CLAUDE.md`
+  (Arbeitsablauf).
 
 ### Kein Service Worker
 - Ein Service Worker ist eine zweite Cache-Ebene, die Sofort-Updates
