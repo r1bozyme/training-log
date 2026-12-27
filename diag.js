@@ -17,6 +17,10 @@
       Werte-Tab öffnet die laufende Review-Seite in Claude (Data-Artefakt,
       liest review/stand.json aus training-log-data). Nur ein Link, keine Daten.
 
+   4. Backup-Fehler (27.12.2026): Zeile mit der letzten Fehlerserie des
+      Backups aus tl-sync.lastFail (schreibt sync.js) – bleibt auch nach dem
+      Nachholen stehen, klappt die Karte aber nicht auf.
+
    Lädt als erstes Modul, damit Fehler aller späteren Module erfasst werden.
    Fehler in index.html/plan.js vor diesem Zeitpunkt bleiben außen vor.
    ═══════════════════════════════════════════════════ */
@@ -102,6 +106,14 @@ function fmt(t) {
   return p(d.getDate()) + "." + p(d.getMonth() + 1) + ". " + p(d.getHours()) + ":" + p(d.getMinutes());
 }
 
+function backupFehler() {
+  var f;
+  try { f = (JSON.parse(localStorage.getItem("tl-sync")) || {}).lastFail; } catch (e) {}
+  if (!f || !f.t) return "keine";
+  return esc(f.m) + "<br>" + fmt(f.t) + (f.n > 1 ? " bis " + fmt(f.l) + " (×" + f.n + ")" : "") +
+    "<br>" + (f.ok ? "nachgeholt " + fmt(f.ok) : '<span class="dg-warn">noch offen</span>');
+}
+
 function render() {
   if (!box) return;
   var wv = document.getElementById("view-weight");
@@ -126,7 +138,8 @@ function render() {
     '<div class="dg-row"><span>Speicher</span>' + sp + "</div>" +
     '<div class="dg-row"><span>Belegt</span><span>Gain Train ' + kb(ls.tl) + " · Cockpit " + kb(ls.fc) +
       (est && est.usage ? " · gesamt " + mb(est.usage) : "") + "</span></div>" +
-    '<div class="dg-row"><span>Fehler</span><span>' + (errs.length ? errs.length + " · zuletzt " + fmt(errs[0].t) : "keine") + "</span></div>";
+    '<div class="dg-row"><span>Fehler</span><span>' + (errs.length ? errs.length + " · zuletzt " + fmt(errs[0].t) : "keine") + "</span></div>" +
+    '<div class="dg-row"><span>Backup-Fehler</span><span>' + backupFehler() + "</span></div>";
   var show = allOpen ? errs : errs.slice(0, 3);
   h += show.map(function (e) {
     return '<div class="dg-err"><b>' + esc(e.m) + (e.n > 1 ? " (×" + e.n + ")" : "") + "</b>" + fmt(e.t) + (e.s ? " · " + esc(e.s) : "") + "</div>";

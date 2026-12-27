@@ -27,6 +27,13 @@
    CSV-Bloecke – Tagessummen fuer den Monatsreview, Einzelposten
    fuer die Nachvollziehbarkeit. Der Posten-Block kann gross
    werden; das ist gewollt, er ist die Rohdatenebene.
+
+   27.12.: Backup wird nachgeholt. Am 26.12. kam waehrend des ganzen
+   Trainings (11 Uebungen) kein Backup an, erst beim Oeffnen am naechsten
+   Morgen – das Widget zeigte so lange den alten Stand. Seitdem: Zeitlimit
+   je Anfrage, neue Versuche nach 30 s / 2 min / 5 min, Sichern beim
+   Zurueckkehren in die App. Die letzte Fehlerserie bleibt unter
+   tl-sync.lastFail stehen (Zeile „Backup-Fehler“ in diag.js).
    ───────────────────────────────────────────────────────────── */
 (function () {
 "use strict";
@@ -36,8 +43,10 @@ var DATA_KEYS = ["tl-e", "tl-w", "tl-w0", "tl-d", "tl-f", "tl-fp", "tl-fg", "tl-
 var DEBOUNCE  = 8000;          // ms nach letzter Aenderung
 var STALE_D   = 7;             // Tage bis Warnung
 var API       = "https://api.github.com";
+var LIMIT     = 60000;         // ms je Anfrage; bei schwachem Netz brauchte ein Backup auch schon ueber 60 s (mehrere Anfragen)
+var RETRY     = [30000, 120000, 300000];   // neue Versuche nach einem Fehlschlag
 
-var timer = null, running = false, seq = 0;   // seq: Aenderungszaehler
+var timer = null, running = false, seq = 0, tries = 0;   // seq: Aenderungszaehler, tries: Fehlschlaege in Folge
 
 /* ─── Konfiguration ─────────────────────────────────────── */
 function cfg() {
@@ -232,6 +241,15 @@ function gh(path, opts) {
     "Accept": "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28"
   }, opts.headers || {});
+  /* Zeitlimit: Eine haengende Anfrage hielt running auf true und damit alle
+     weiteren Backups auf. Der Timer laeuft absichtlich weiter, wenn die
+     Kopfzeilen da sind – so gilt das Limit auch fuer den Inhalt. Nach dem
+     Ende der Anfrage ist abort() wirkungslos. */
+  if (!opts.signal) {
+    var ac = new AbortController();
+    opts.signal = ac.signal;
+    setTimeout(function () { ac.abort(new Error("Zeitlimit (" + LIMIT / 1000 + " s) – Netz zu langsam")); }, LIMIT);
+  }
   return fetch(API + "/repos/" + c.owner + "/" + c.repo + "/contents/" + path, opts);
 }
 
@@ -334,10 +352,33 @@ function guardShrink(manual) {
   });
 }
 
+/* ─── Fehlerserie und neue Versuche (27.12.) ────────────── */
+/* c.lastFail = { t: erster, l: letzter Fehlschlag, n: Anzahl, m: Meldung, ok: nachgeholt am } */
+function noteFail(c, msg) {
+  var f = c.lastFail, now = Date.now();
+  if (!f || f.ok) f = { t: now, n: 0 };
+  f.l = now; f.n++; f.m = String(msg).slice(0, 160);
+  c.lastFail = f;
+}
+function later(ms) {
+  clearTimeout(timer);
+  timer = setTimeout(function () { sync(false); }, ms);
+}
+function retry(msg) {
+  /* Sperre und Token-Fehler loest kein neuer Versuch */
+  if (/^Gesperrt|HTTP (401|403|404)/.test(msg)) return;
+  if (tries < RETRY.length) later(RETRY[tries++]);
+}
+
 /* ─── Sync ──────────────────────────────────────────────── */
 function sync(manual) {
   if (running || !configured()) return Promise.resolve(false);
-  if (!navigator.onLine) { if (manual) flash("Offline – wird nachgeholt"); return Promise.resolve(false); }
+  if (!navigator.onLine) {
+    if (manual) flash("Offline – wird nachgeholt");
+    var o = cfg();
+    if (o.dirty) { noteFail(o, "Offline"); saveCfg(o); retry("Offline"); }
+    return Promise.resolve(false);
+  }
   running = true;
   render();
 
@@ -357,17 +398,26 @@ function sync(manual) {
       /* Nur "sauber" melden, wenn waehrend des Sicherns nichts Neues kam.
          Sonst bliebe eine Aenderung ohne dirty-Flag liegen und der
          Flush beim Verlassen der App wuerde sie uebergehen. */
-      var c = cfg(); c.lastOk = stamp; c.dirty = (seq !== seqAtStart); delete c.lastErr; saveCfg(c);
+      var c = cfg(); c.lastOk = stamp; c.dirty = (seq !== seqAtStart); delete c.lastErr;
+      if (c.lastFail && !c.lastFail.ok) c.lastFail.ok = Date.now();
+      saveCfg(c);
+      tries = 0;
       if (manual) flash("Gesichert");
       return true;
     })
     .catch(function (e) {
-      var c = cfg(); c.dirty = true; c.lastErr = e.message; saveCfg(c);
+      var c = cfg(); c.dirty = true; c.lastErr = e.message; noteFail(c, e.message); saveCfg(c);
+      retry(e.message);
       if (manual) flash("Fehler – siehe Status");
       console.error("Sync:", e);
       return false;
     })
-    .then(function (ok) { running = false; render(); return ok; });
+    .then(function (ok) {
+      running = false; render();
+      /* Aenderung waehrend des Sicherns: ihr eigener Timer lief evtl. ins Leere */
+      if (ok && cfg().dirty) later(1500);
+      return ok;
+    });
 }
 
 /* 31.10.: tl-d (Tag abschließen, Steifigkeit, Supplements, Wiegen-Haken) ist
@@ -378,7 +428,7 @@ function sync(manual) {
    erst beim Wiederöffnen 21:35). Deshalb tl-d nach 1,2 s sichern. */
 var FAST_KEYS = ["tl-d"];
 function schedule(k) {
-  seq++;
+  seq++; tries = 0;
   var c = cfg(); c.dirty = true; saveCfg(c);
   clearTimeout(timer);
   timer = setTimeout(function () { sync(false); }, FAST_KEYS.indexOf(k) !== -1 ? 1200 : DEBOUNCE);
@@ -516,14 +566,15 @@ function init() {
 
   document.addEventListener("tl:view", function (e) { if (e.detail.view === "log") { mount(); render(); } });
 
-  window.addEventListener("online", function () { if (cfg().dirty) sync(false); });
+  window.addEventListener("online", function () { if (cfg().dirty) { tries = 0; sync(false); } });
   /* Beim Verlassen sofort sichern statt die 8 s abzuwarten – die
-     Erinnerungen (push.js) lesen den Stand aus dem Backup. Laeuft
-     gerade ein Sync, holt der Nachlauf unten den Rest. */
+     Erinnerungen (push.js) lesen den Stand aus dem Backup. */
   document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState !== "hidden" || !cfg().dirty) return;
+    if (!cfg().dirty || running) return;   // laeuft einer, holt sync() den Rest selbst nach
+    tries = 0;
+    /* 27.12.: auch beim Zurueckkehren; kurz warten, bis das Netz wach ist */
+    if (document.visibilityState !== "hidden") { later(1000); return; }
     clearTimeout(timer);
-    if (running) { timer = setTimeout(function () { sync(false); }, 1500); return; }
     sync(false);
   });
 

@@ -211,6 +211,13 @@ Zuletzt aktualisiert: 25.12.2026 (Tests automatisch bei jedem Push).
     *(Variante aus dem Cockpit, 67e1217.)*
   - Änderungen während eines laufenden Syncs dürfen nicht verloren gehen, und
     beim Verlassen der App wird der Rest gesichert (37fa017).
+  - **Nachholen bei schwachem Netz (27.12.):** Jede Anfrage braucht ein
+    Zeitlimit (AbortController, 60 s, gilt auch für den Inhalt), sonst
+    blockiert eine hängende Anfrage alle weiteren Backups. Nach einem
+    Fehlschlag neu versuchen (30 s, 2 min, 5 min) und beim Zurückkehren in
+    die App sichern, nicht nur beim Verlassen. Sperre und 401/403/404 nicht
+    wiederholen. Die letzte Fehlerserie mit Uhrzeit aufheben, auch nach
+    Erfolg, sonst ist die Ursache später nicht mehr zu klären.
   - `backup.json` **roh** lesen (`Accept: application/vnd.github.raw+json`).
     Die JSON-Antwort der Contents-API ist ab 1 MB leer (72d5e89).
   - Bei GitHub-Abrufen immer `cache: "no-store"` setzen.
