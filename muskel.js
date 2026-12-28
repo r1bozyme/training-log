@@ -8,7 +8,8 @@
    RECHNUNG
      · Fenster: die letzten 28 Tage bis heute, in vier 7-Tage-Blöcken.
        Bewertet wird der Schnitt pro Woche; einzelne Wochen schwanken im
-       Zwei-Tage-Rhythmus stark.
+       Zwei-Tage-Rhythmus stark. Deshalb steht „Ø/Woche“ über der
+       Zahlenspalte und „zuletzt 7 Tage“ an der Einzelsumme (28.12.).
      · Satz = ausgefülltes Satzfeld (S1–S4) mit Wdh > 0.
      · Direkt trainierter Muskel zählt 1, indirekt beteiligter 0,5
        (fraktionale Zählung, Pelland et al. 2026).
@@ -133,7 +134,7 @@ function zeile(name, m, heute) {
   var s = m.direkt + m.halb, st = status(name, s), auf = offen === name;
   var pd = Math.min(100, m.direkt / SKALA * 100), ph = Math.min(100 - pd, m.halb / SKALA * 100);
   return '<div class="mk-z"><button type="button" class="mk-b" data-mk="' + esc(name) + '" aria-expanded="' + auf + '">' +
-    '<span class="mk-n">' + esc(name) + "<small>7 Tage: " + zahl(m.wochen[WOCHEN - 1]) + (OHNE_ZIEL[name] ? " · " + OHNE_ZIEL[name] : "") + "</small></span>" +
+    '<span class="mk-n">' + esc(name) + "<small>zuletzt 7 Tage: " + zahl(m.wochen[WOCHEN - 1]) + (OHNE_ZIEL[name] ? " · " + OHNE_ZIEL[name] : "") + "</small></span>" +
     '<span class="mk-bar"><i class="t"></i>' +
       (OHNE_ZIEL[name] ? "" : '<i class="z" style="left:' + (MIN / SKALA * 100) + "%;width:" + ((MAX - MIN) / SKALA * 100) + '%"></i>') +
       '<i class="d" style="width:' + pd + '%"></i><i class="h" style="left:' + pd + "%;width:" + ph + '%"></i></span>' +
@@ -156,7 +157,7 @@ function innen() {
     (!unter.length && !ueber.length ? '<div class="mk-f"><i class="im"></i>Alle im Zielband</div>' : "") +
     '<div class="mk-l"><span><i class="d"></i>direkt</span><span><i class="h"></i>indirekt (zählt halb)</span><span><i class="z"></i>Zielband ' + MIN + "–" + MAX + "</span></div>" +
     GRUPPEN.map(function (g) {
-      return '<div class="mk-g">' + g.name + "</div>" + g.m.map(function (n) { return zeile(n, r.muskeln[n], r.heute); }).join("");
+      return '<div class="mk-g">' + g.name + "<small>Ø/Woche</small></div>" + g.m.map(function (n) { return zeile(n, r.muskeln[n], r.heute); }).join("");
     }).join("") +
     (fremd.length ? '<div class="mk-hin">Nicht zugeordnet: ' + fremd.map(function (u) { return esc(u) + " (" + r.fremd[u] + ")"; }).join(", ") + "</div>" : "");
 }
@@ -173,9 +174,9 @@ function css() {
     ".mk-f .unter,.mk-v .unter{background:var(--amb)}.mk-f .im,.mk-v .im{background:var(--go-dot)}.mk-f .ueber,.mk-v .ueber{background:var(--blue-2)}" +
     ".mk-l{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:10px;font-size:11px;color:var(--muted)}" +
     ".mk-l span{display:flex;align-items:center;gap:5px}.mk-l i{width:14px;height:8px;border-radius:4px}.mk-l .d{background:var(--neutral)}.mk-l .h{background:var(--ch-lbl)}.mk-l .z{background:var(--go-line);height:12px}" +
-    ".mk-g{font-family:var(--fd);font-size:16px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin:14px 0 2px}" +
+    ".mk-g{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--fd);font-size:16px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin:14px 0 2px}.mk-g small{font-family:var(--fb);font-size:11px;letter-spacing:0;text-transform:none;padding-right:22px}" +
     ".mk-z{border-top:1px solid var(--border)}" +
-    ".mk-b{display:grid;grid-template-columns:88px minmax(0,1fr) 52px 14px;column-gap:8px;align-items:center;width:100%;height:52px;padding:0;border:none;background:transparent;color:var(--text);font-family:var(--fb);text-align:left;cursor:pointer}" +
+    ".mk-b{display:grid;grid-template-columns:112px minmax(0,1fr) 52px 14px;column-gap:8px;align-items:center;width:100%;height:52px;padding:0;border:none;background:transparent;color:var(--text);font-family:var(--fb);text-align:left;cursor:pointer}" +
     ".mk-n{font-size:14px;font-weight:600;line-height:18px;white-space:nowrap}.mk-n small{display:block;font-size:11px;font-weight:400;line-height:15px;color:var(--muted)}" +
     ".mk-bar{position:relative;display:block;height:28px}.mk-bar i{position:absolute;top:9px;height:10px}" +
     ".mk-bar .t{left:0;right:0;border-radius:4px;background:var(--fill-1)}.mk-bar .z{top:0;height:28px;box-sizing:border-box;background:var(--go-bg);border:solid var(--go-dot);border-width:0 1.5px}" +
