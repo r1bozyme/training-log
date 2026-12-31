@@ -32,3 +32,6 @@ jobs:
       - name: Nachtmodus-Test
         if: ${{ !cancelled() }}
         run: '"$RUNNER_TEMP/venv/bin/python" test/theme_test.py'
+      - name: Backup-Test
+        if: ${{ !cancelled() }}
+        run: '"$RUNNER_TEMP/venv/bin/python" test/sync_test.py'

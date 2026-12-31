@@ -220,6 +220,12 @@ Zuletzt aktualisiert: 25.12.2026 (Tests automatisch bei jedem Push).
     Erfolg, sonst ist die Ursache später nicht mehr zu klären.
   - `backup.json` **roh** lesen (`Accept: application/vnd.github.raw+json`).
     Die JSON-Antwort der Contents-API ist ab 1 MB leer (72d5e89).
+  - **404 ist kein Beweis für „Datei fehlt“ (31.12.):** Kommt keine `sha`,
+    in der Dateiliste des Ordners nachsehen und den Inhalt über
+    `git/blobs/<sha>` lesen. Nur wenn auch die Liste die Datei nicht kennt
+    und das Gerät noch nie gesichert hat, ist es ein erstes Backup. Sonst
+    schaltet ein falsches 404 die Sperre gegen leere Geräte ab.
+    Test: `test/sync_test.py`.
   - Bei GitHub-Abrufen immer `cache: "no-store"` setzen.
   - CSV: Dezimalkomma und Freitext richtig maskieren, sonst zerfallen die
     Spalten.
