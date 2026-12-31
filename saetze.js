@@ -306,7 +306,7 @@ function render() {
   $("sz-kg").innerHTML = w ? '<b>' + esc(kgTxt(w)) + '</b><span>kg</span>' + (info.up ? '<span class="sz-up">↑ +' + esc(kgTxt(Math.round((num(w) - num(last && last.gewicht)) * 100) / 100)) + ' kg</span>' : '')
                            : '<b>–</b><span>kg eintragen</span>';
   if (info.up && !(last && num(last.gewicht) !== null && num(w) !== null)) $("sz-kg").innerHTML = '<b>' + esc(kgTxt(w)) + '</b><span>kg</span><span class="sz-up">↑ erhöhen</span>';
-  $("sz-rz").innerHTML = ex ? esc(ex.saetze + " × " + ex.repzone) + " Wdh" + (info.schwelle ? "<br>Summe ≥ " + info.schwelle : "") : "";
+  $("sz-rz").innerHTML = ex ? esc(ex.saetze + " × " + (info.repzone || ex.repzone)) + " Wdh" + (info.schwelle ? "<br>Summe ≥ " + info.schwelle : "") : "";
   var st = info.st, txt = "", hit = false;
   if (st) {
     if (st.state === "treffer") { txt = "Schwelle erreicht: " + st.summe + " / " + st.schwelle + " am " + dm(st.date) + " · Wdh fallen anfangs, das ist eingeplant."; hit = true; }

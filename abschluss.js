@@ -69,7 +69,7 @@ function auswerten(d) {
        auch wenn dabei Wiederholungen fehlen (kg × Wdh hat das als
        Rückschritt gewertet, 30.11.). */
     /* Zusatzsätze („+ Satz“, 24.12.) zählen im Volumen, nicht im Vergleich */
-    var info = window.pgInfo ? window.pgInfo(e.uebung) : null;
+    var info = window.pgInfo ? window.pgInfo(e.uebung, e) : null;
     var pn = (info && info.ex && info.ex.saetze) || 4, psum = summe(r.slice(0, pn));
     var art, dkg = null, dwdh = null;
     if (!prev) { art = "neu"; neu++; }

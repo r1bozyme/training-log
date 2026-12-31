@@ -92,6 +92,9 @@
 // als Stillstand (nicht im Index, Karte ohne Bewertung).
 // Seitbeugen 45° gestrichen (20.11., macht Thomas nicht mehr) – abgelöst
 // durch die Rumpfrotation.
+// 31.12.: progression.studioSchwelle / studioRepzone = { Studio: Wert } –
+// eigene Schwelle je Stammstudio. Bizepscurl in Sendling: Summe ≥43 statt
+// 33, weil die Maschine nur 5-kg-Stufen hat (35 → 40 kg = +14 %).
 // ═══════════════════════════════════════════════════
 const PLAN = {
   version: "November 2026 (Rev. 31.10.)",
@@ -176,9 +179,9 @@ const PLAN = {
       tipp:"35 kg von 30 Wdh (20.09.) auf 37 (25.09.) ausgebaut. Der Eintrag mit 70 kg am 17.09. war das Low-Row-Gerät und zählt nicht. Mit Latzug und Ruderzug zurück in der Einheit ist das jetzt Ergänzung, nicht mehr Ersatz." },
     { name:"Bizepscurl", muskel:"Bizeps (Isolation)", typ:"isolation",
       saetze:3, repzone:"10–12", aktuell:"11/10/10 @ 27 kg (02.12., Summe 31) – EGYM, kilogenau", zielgewicht:27, ziel:"Summe ≥33 Wdh → 28 kg (Schritt 1 kg)",
-      progression:{ schritt:1, schwelle:33 }, pause:{ secs:120, label:"120 Sek" },
+      progression:{ schritt:1, schwelle:33, studioSchwelle:{ "All Inclusive Fitness Sendling":43 }, studioRepzone:{ "All Inclusive Fitness Sendling":"10–15" } }, pause:{ secs:120, label:"120 Sek" },
       schritte:["Oberarme fixiert – nur Unterarme bewegen","Ganz unten strecken, oben 1 Sek halten","3–4 Sek absenken = mehr Muskelreiz","Kein Rückenschwung!","Pause 120 Sek – bewusst länger als sonst bei Isolation"],
-      tipp:"Clever fit = EGYM, kilogenau: deshalb 1-kg-Schritte. Der 2-kg-Sprung (+7 %) war für eine kleine Isolationsübung zu groß – Satz 1 hielt, Satz 2/3 brachen ein. Bleibt die Summe auch so stehen, als nächsten Hebel den Negativ-Modus des EGYM testen (eine Variable nach der anderen). In Sendling Maschine mit 5-kg-Stufen, dort über die Wiederholungen. Nur Maschine/Kabel, Daumen nicht im Griff." },
+      tipp:"Clever fit = EGYM, kilogenau: deshalb 1-kg-Schritte. Der 2-kg-Sprung (+7 %) war für eine kleine Isolationsübung zu groß – Satz 1 hielt, Satz 2/3 brachen ein. Bleibt die Summe auch so stehen, als nächsten Hebel den Negativ-Modus des EGYM testen (eine Variable nach der anderen). In Sendling Maschine mit 5-kg-Stufen: 35 → 40 kg wären +14 %, deshalb dort erst bis Summe ≥43 (etwa 3×15) ausbauen. Nur Maschine/Kabel, Daumen nicht im Griff." },
     { name:"Face Pulls", muskel:"Hintere Schulter · Rotatorenmanschette", typ:"isolation",
       saetze:3, repzone:"15", aktuell:"3×12 @ 25 kg (25.09.)", zielgewicht:25, ziel:"Summe ≥43 Wdh → 26,25 kg",
       progression:{ schritt:1.25 },

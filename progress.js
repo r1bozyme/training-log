@@ -48,6 +48,10 @@
 //   statt der Heim-Schrittweite (plan.js: PLAN.studioSchritt,
 //   progression.studioSchritt).
 //
+// NEU 31.12.: SCHWELLE JE STUDIO. progression.studioSchwelle und
+//   studioRepzone (plan.js) gelten nur in diesem Stammstudio. Anlass:
+//   Bizepscurl in Sendling, wo der nächste Schritt +14 % wäre.
+//
 // Eigenständiges Modul, wird von plan.js nachgeladen.
 // Übernimmt zwei Aufgaben:
 //   1. Automatisches Erhöhungs-Signal (Summenkriterium)
@@ -150,12 +154,20 @@ function obergrenze(zone) {
 
 function prog(ex) { return ex.progression || {}; }
 
-function schwelleVon(ex) {
+// key = Studio-Gruppe (NEU 31.12.): progression.studioSchwelle geht vor.
+function schwelleVon(ex, key) {
   const p = prog(ex);
+  const sts = key && key !== FREI && p.studioSchwelle && p.studioSchwelle[key];
+  if (typeof sts === "number") return sts;
   if (typeof p.schwelle === "number") return p.schwelle;
   const og = obergrenze(ex.repzone);
   if (!og || !ex.saetze) return null;
   return ex.saetze * og - (ex.saetze - 1);
+}
+
+function repzoneVon(ex, key) {
+  const z = key && key !== FREI && prog(ex).studioRepzone;
+  return (z && z[key]) || ex.repzone;
 }
 
 // Schrittweite. key = Studio-Gruppe: In weiteren Stammstudios gilt die
@@ -310,7 +322,7 @@ function status(ex, key) {
 // ihre Satzsumme entscheidet über die Erhöhung. Eine umgesetzte Erhöhung
 // ist automatisch die neue neueste Einheit, Plan nachziehen entfällt.
 function statusFrei(ex, key) {
-  const sw = schwelleVon(ex);
+  const sw = schwelleVon(ex, key);
   if (sw === null) return { state: "gesperrt", grund: "Keine auswertbare Repzone hinterlegt." };
   const ab = prog(ex).ab ? String(prog(ex).ab) : "";
   const alle = (typeof loadEntries === "function" ? loadEntries() : []);
@@ -480,7 +492,9 @@ function hintStudio() {
   if (!ex || !z) return;
   const key = kontext(ex);
   if (key === "" || key === FREI || key === null) return;   // Heim, studiofrei, fremd: Planwerte gelten bzw. nichts zählt
-  const sw = schwelleVon(ex);
+  const sw = schwelleVon(ex, key);
+  const hr = document.getElementById("h-reps");
+  if (hr) hr.textContent = ex.saetze + " Sätze · " + repzoneVon(ex, key) + " Wdh";
   z.textContent = "Ziel: " + (sw ? "Summe ≥" + sw + " Wdh → + " + kg(schrittVon(ex, key)) : "Gerätestufe " + kg(schrittVon(ex, key)));
   if (t && ex.tipp) t.textContent = "Planwerte " + (gruppenName("") || "Heim") + ": " + ex.ziel + " · " + ex.tipp;
 }
@@ -845,13 +859,16 @@ let letzterGezeigt = null;   // zuletzt in „Letztes Training“ gezeigter Eint
 
 // Für saetze.js (29.11.): Status, Schwelle und letzter Eintrag der
 // gewählten Übung, ohne die Regeln dort nachzubauen.
-window.pgInfo = function (name) {
+// eintrag (optional, abschluss.js): Schwelle des Studios dieses Eintrags
+// statt des gerade gewählten.
+window.pgInfo = function (name, eintrag) {
   const ex = findEx(name);
   if (!ex) return { ex: null, st: null, schwelle: null, last: letzterGezeigt };
   let st = null;
   try { st = status(ex); } catch (e) { st = null; }
   const f = document.getElementById("f-gew"), tag = document.getElementById("pg-pre");
-  return { ex: ex, st: st, schwelle: schwelleVon(ex), last: letzterGezeigt,
+  const key = eintrag ? gruppeVon(eintrag, ex) : kontext(ex);
+  return { ex: ex, st: st, schwelle: schwelleVon(ex, key), repzone: repzoneVon(ex, key), last: letzterGezeigt,
            up: !!(f && f.dataset.pre === "1" && tag && tag.style.display !== "none") };
 };
 // Laufende Pause verlängern (Knopf +30 in saetze.js)
