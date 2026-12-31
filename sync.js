@@ -34,6 +34,13 @@
    je Anfrage, neue Versuche nach 30 s / 2 min / 5 min, Sichern beim
    Zurueckkehren in die App. Die letzte Fehlerserie bleibt unter
    tl-sync.lastFail stehen (Zeile „Backup-Fehler“ in diag.js).
+
+   31.12.: Kennung (sha) auf zweitem Weg. Seit 30.12. scheiterte jedes
+   Backup mit HTTP 422 „sha wasn't supplied“: Die Abfrage von backup.json
+   lieferte dem Geraet keine sha, obwohl die Datei da war. Jetzt kommt sie
+   ersatzweise aus der Dateiliste, der Inhalt ueber die Blob-API. Ein 404
+   gilt erst als „kein Backup“, wenn auch die Liste die Datei nicht kennt –
+   vorher schaltete es die Sperre gegen leere Geraete still ab.
    ───────────────────────────────────────────────────────────── */
 (function () {
 "use strict";
@@ -233,7 +240,9 @@ function installExport() {
 }
 
 /* ─── GitHub Contents API ───────────────────────────────── */
-function gh(path, opts) {
+function gh(path, opts) { return ghRepo("contents/" + path, opts); }
+/* ohne "contents/": fuer Dateiliste und Blob-API */
+function ghRepo(sub, opts) {
   var c = cfg();
   opts = opts || {};
   opts.headers = Object.assign({
@@ -250,14 +259,35 @@ function gh(path, opts) {
     opts.signal = ac.signal;
     setTimeout(function () { ac.abort(new Error("Zeitlimit (" + LIMIT / 1000 + " s) – Netz zu langsam")); }, LIMIT);
   }
-  return fetch(API + "/repos/" + c.owner + "/" + c.repo + "/contents/" + path, opts);
+  return fetch(API + "/repos/" + c.owner + "/" + c.repo + "/" + sub, opts);
 }
 
+/* Derselbe Zweig wie beim Schreiben; der Zeitstempel umgeht Zwischenspeicher */
+function frisch() { return "?ref=" + encodeURIComponent(cfg().branch || "main") + "&t=" + Date.now(); }
+
+var umweg = "";   // warum der zweite Weg noetig war (Statuszeile im Log)
 function getSha(path) {
-  return gh(path, { cache: "no-store" }).then(function (r) {
-    if (r.status === 404) return null;
+  return gh(path + frisch(), { cache: "no-store" }).then(function (r) {
+    if (r.status === 404) return listSha(path, "Antwort 404");
     if (!r.ok) throw new Error("GET " + path + ": HTTP " + r.status);
-    return r.json().then(function (j) { return j.sha; });
+    return r.json().catch(function () { return null; }).then(function (j) {
+      return j && typeof j.sha === "string" ? j.sha : listSha(path, "Antwort ohne sha");
+    });
+  });
+}
+/* null = die Datei gibt es wirklich nicht */
+function listSha(path, grund) {
+  var i = path.lastIndexOf("/"), dir = i < 0 ? "" : "/" + path.slice(0, i);
+  return ghRepo("contents" + dir + frisch(), { cache: "no-store" }).then(function (r) {
+    if (r.status === 404) return null;   // Ordner bzw. Repo-Inhalt fehlt
+    if (!r.ok) throw new Error("Dateiliste: HTTP " + r.status);
+    return r.json().then(function (l) {
+      if (!Array.isArray(l)) throw new Error("Dateiliste unlesbar");
+      var f = l.filter(function (x) { return x.path === path; })[0];
+      if (!f) return null;
+      umweg = path + ": " + grund;
+      return f.sha;
+    });
   });
 }
 
@@ -280,6 +310,7 @@ function putFile(path, content, msg, retried) {
       var hint = r.status === 401 ? " – Token ungueltig oder abgelaufen"
                : r.status === 403 ? " – Token hat keine Contents-Schreibrechte"
                : r.status === 404 ? " – Repo nicht gefunden oder Token nicht dafuer freigegeben"
+               : r.status === 422 && t.indexOf("sha") !== -1 ? " – GitHub hat keine Kennung (sha) der Datei geliefert"
                : "";
       throw new Error("PUT " + path + ": HTTP " + r.status + hint + " " + t.slice(0, 120));
     });
@@ -302,12 +333,28 @@ function buildJSON() {
 var GUARD_KEYS = ["tl-e", "tl-w", "tl-d", "tl-f"];
 /* 16.11.: backup.json roh lesen. In der JSON-Antwort der Contents-API fehlt
    der Inhalt ab 1 MB – dann schaltete sich die Sperre still ab und
-   "Wiederherstellen" schlug fehl. Roh geht bis 100 MB. null = kein Backup. */
+   "Wiederherstellen" schlug fehl. Roh geht bis 100 MB.
+   31.12.: Kommt 404 oder etwas ohne keys, Inhalt ueber die Blob-API holen.
+   null = kein Backup, auch laut Dateiliste. */
+var ROH = { "Accept": "application/vnd.github.raw+json" };
 function readBackup() {
-  return gh("backup.json", { cache: "no-store", headers: { "Accept": "application/vnd.github.raw+json" } }).then(function (r) {
+  return gh("backup.json" + frisch(), { cache: "no-store", headers: ROH }).then(function (r) {
     if (r.status === 404) return null;
     if (!r.ok) throw new Error("GET backup.json: HTTP " + r.status);
     return r.json();
+  }).then(function (dump) {
+    if (dump && dump.keys) return dump;
+    return getSha("backup.json").then(function (sha) {
+      if (!sha) return null;
+      return ghRepo("git/blobs/" + sha, { cache: "no-store", headers: ROH }).then(function (r) {
+        if (!r.ok) throw new Error("Backup nicht lesbar (Antwort " + r.status + ")");
+        return r.json();
+      }).then(function (d) {
+        if (!d || !d.keys) throw new Error("Backup nicht lesbar (Inhalt unerwartet)");
+        umweg = umweg || "backup.json: Inhalt";
+        return d;
+      });
+    });
   });
 }
 var GUARD_NAME = { "tl-e": "Training", "tl-w": "Gewicht", "tl-d": "Tageswerte", "tl-f": "Ernährung" };
@@ -327,7 +374,17 @@ function countKeys(get) {
 }
 function guardShrink(manual) {
   return readBackup().then(function (dump) {
-    if (!dump || !dump.keys) return;          // noch kein Backup
+    if (!dump) {
+      if (!cfg().lastOk) return;              // noch kein Backup
+      /* Es gab schon Sicherungen: eher ein Lesefehler als ein leeres Repo */
+      var weg = "Backup nicht gefunden, obwohl schon gesichert wurde. Nichts hochgeladen.";
+      if (!manual) throw new Error(weg);
+      return window.tlAsk.confirm({
+        title: "Backup nicht gefunden",
+        text: "GitHub findet kein Backup, obwohl dieses Gerät schon gesichert hat.\n\nNeu anlegen?",
+        ok: "Neu anlegen"
+      }).then(function (yes) { if (!yes) throw new Error(weg); });
+    }
     var getR = function (k) { return dump.keys[k]; }, getL = function (k) { return localStorage.getItem(k); };
     var remote = countKeys(getR), local = countKeys(getL);
     /* 16.11.: zusaetzlich je Bereich pruefen. Die Summe wird von den
@@ -379,7 +436,7 @@ function sync(manual) {
     if (o.dirty) { noteFail(o, "Offline"); saveCfg(o); retry("Offline"); }
     return Promise.resolve(false);
   }
-  running = true;
+  running = true; umweg = "";
   render();
 
   var stamp = new Date().toISOString();
@@ -399,6 +456,7 @@ function sync(manual) {
          Sonst bliebe eine Aenderung ohne dirty-Flag liegen und der
          Flush beim Verlassen der App wuerde sie uebergehen. */
       var c = cfg(); c.lastOk = stamp; c.dirty = (seq !== seqAtStart); delete c.lastErr;
+      if (umweg) c.umweg = umweg; else delete c.umweg;
       if (c.lastFail && !c.lastFail.ok) c.lastFail.ok = Date.now();
       saveCfg(c);
       tries = 0;
@@ -496,6 +554,8 @@ function statusHTML() {
             " Tage – Token abgelaufen oder Sync gestoert.</span>";
   else if (c.dirty)
     line += '<br><span style="color:var(--muted)">Aenderungen ausstehend</span>';
+  if (c.umweg && !c.lastErr)
+    line += '<br><span style="color:var(--muted)">Über Ersatzweg (' + c.umweg.replace(/</g, "&lt;") + ")</span>";
   return line;
 }
 
