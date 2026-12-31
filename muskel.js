@@ -137,7 +137,8 @@ function zeile(name, m, heute) {
     '<span class="mk-n">' + esc(name) + "<small>zuletzt 7 Tage: " + zahl(m.wochen[WOCHEN - 1]) + (OHNE_ZIEL[name] ? " · " + OHNE_ZIEL[name] : "") + "</small></span>" +
     '<span class="mk-bar"><i class="t"></i>' +
       (OHNE_ZIEL[name] ? "" : '<i class="z" style="left:' + (MIN / SKALA * 100) + "%;width:" + ((MAX - MIN) / SKALA * 100) + '%"></i>') +
-      '<i class="d" style="width:' + pd + '%"></i><i class="h" style="left:' + pd + "%;width:" + ph + '%"></i></span>' +
+      (pd ? '<i class="d' + (ph ? "" : " solo") + '" style="width:' + pd + '%"></i>' : "") +
+      (ph ? '<i class="h' + (pd ? "" : " solo") + '" style="left:' + pd + "%;width:" + ph + '%"></i>' : "") + "</span>" +
     '<span class="mk-v">' + (st ? '<i class="' + st + '"></i>' : "") + zahl(s) + "</span>" +
     "<i class=" + (auf ? "chev-d" : "chev-r") + "></i></button>" + (auf ? detail(name, m, heute) : "") + "</div>";
 }
@@ -180,7 +181,7 @@ function css() {
     ".mk-n{font-size:14px;font-weight:600;line-height:18px;white-space:nowrap}.mk-n small{display:block;font-size:11px;font-weight:400;line-height:15px;color:var(--muted)}" +
     ".mk-bar{position:relative;display:block;height:28px}.mk-bar i{position:absolute;top:9px;height:10px}" +
     ".mk-bar .t{left:0;right:0;border-radius:4px;background:var(--fill-1)}.mk-bar .z{top:0;height:28px;box-sizing:border-box;background:var(--go-bg);border:solid var(--go-dot);border-width:0 1.5px}" +
-    ".mk-bar .d{left:0;border-radius:4px 0 0 4px;background:var(--neutral)}.mk-bar .h{border-radius:0 4px 4px 0;background:var(--ch-lbl)}" +
+    ".mk-bar .d{left:0;border-radius:4px 0 0 4px;background:var(--neutral)}.mk-bar .h{border-radius:0 4px 4px 0;background:var(--ch-lbl)}.mk-bar .solo{border-radius:4px}" +
     ".mk-v{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}" +
     ".mk-det{padding:4px 0 14px}.mk-wo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end;text-align:center}" +
     ".mk-wo b{display:block;font-size:13px}.mk-wo i{display:block;margin-top:3px;border-radius:4px 4px 0 0;background:var(--ch-lbl)}.mk-wo .unter{background:var(--amb)}.mk-wo .im{background:var(--go-dot)}.mk-wo .ueber{background:var(--blue-2)}" +
