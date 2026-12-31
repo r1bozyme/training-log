@@ -95,6 +95,10 @@
 // 31.12.: progression.studioSchwelle / studioRepzone = { Studio: Wert } –
 // eigene Schwelle je Stammstudio. Bizepscurl in Sendling: Summe ≥43 statt
 // 33, weil die Maschine nur 5-kg-Stufen hat (35 → 40 kg = +14 %).
+// 31.12.: „Bauch gerade (Kombimaschine)“ optional am Leg Day – gym80 5012
+// Bauch & Rücken Kombi in Sendling, zusätzlich zum Klappsitz („Bauch
+// gerade“). Lief seit 18.12. als Testübung; Name bewusst unverändert,
+// damit die bisherigen Einträge dazugehören.
 // ═══════════════════════════════════════════════════
 const PLAN = {
   version: "November 2026 (Rev. 31.10.)",
@@ -245,6 +249,11 @@ const PLAN = {
       progression:{ schritt:2 },
       schritte:["Bauchmuskeln aktiv zusammenziehen – nicht mit dem Rücken drücken","Langsam, kontrolliert, oben 1 Sek halten"],
       tipp:"ZUSATZBLOCK. Seit 19.09. auf 57 kg. Satz 1 bei 16–20, danach Einbruch. Drei saubere Sätze zählen; ein vierter Satz ist Zugabe, keine Pflicht. Max ist 70 kg." },
+    { name:"Bauch gerade (Kombimaschine)", muskel:"Rectus abdominis", typ:"core", optional:true,
+      saetze:3, repzone:"15–20", aktuell:"Seit 18.12. in Sendling – 20/20/14 @ 50 kg (21.12., Summe 54)", ziel:"Summe ≥58 Wdh → + 5 kg",
+      progression:{ schritt:5 },
+      schritte:["Rücken und Becken fest anlegen, Polster vor der Brust","Brustkorb Richtung Becken einrollen – Bewegung aus dem Bauch, nicht aus Hüfte oder Armen","Vorne 1 Sek halten, Bauch aktiv anspannen","3 Sek kontrolliert zurück – Gewicht nicht ablegen"],
+      tipp:"OPTIONAL am Leg Day (seit 31.12.), zusätzlich zum Klappsitz – zählt weder als fehlend noch als Stillstand. Gerät: gym80 5012 Bauch & Rücken Kombi, nur Sendling. Eigene Gewichte, nicht mit dem Klappsitz („Bauch gerade“) vergleichbar. Einstellung in die Notiz." },
     { name:"Oblique Crunch (Hammer Strength)", muskel:"Obliques · Rectus abdominis", typ:"core",
       saetze:3, repzone:"12–15", aktuell:"Neu ab 30 kg – zuletzt 15/15/23 @ 27,5 kg (29.10.)", zielgewicht:30, ziel:"Summe ≥43 Wdh → 32,5 kg",
       progression:{ schritt:2.5 },
