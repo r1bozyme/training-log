@@ -257,6 +257,12 @@ var PRODUKTE = [
   { id:"rpasta",  n:"Pasta im Restaurant (Schätzung)", g:"Gerichte / Unterwegs", ref:1, unit:"Port.", kcal:950, kh:125, f:33, p:32, std:1, chk:1 },
   { id:"sandw",   n:"Belegtes Brötchen vegetarisch (Schätzung)", g:"Gerichte / Unterwegs", ref:1, unit:"Stück", kcal:450, kh:52, f:17, p:18, std:1, chk:1 },
 
+  /* 01.01.2027: selbst gekocht nach emmikochteinfach.de/gemueselasagne
+     (Rezept 1:1, Barilla Collezione laut Etikett, Rest Standardwerte).
+     Ganze Form ca. 2.440 kcal / 237 KH / 116 F / 92 P auf ca. 2.000 g;
+     das Fertiggewicht ist geschätzt, deshalb chk:1. */
+  { id:"gemlasag",n:"Gemüselasagne (selbst gekocht)", g:"Gerichte / Unterwegs", ref:100, unit:"g", kcal:122, kh:11.9, f:5.8, p:4.6, std:380, chk:1 },
+
   // Würzen
   { id:"sojasauce",n:"Sojasauce",                     g:"Würzen",    ref:1,   unit:"EL",     kcal:10,  kh:1,    f:0,    p:1,    std:2 },
 
